@@ -1,0 +1,72 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import ResultSummaryCard from "@/components/reports/result-summary-card";
+import AiNarrativePanel from "@/components/reports/ai-narrative-panel";
+import CategoryRadarChart from "@/components/charts/category-radar-chart";
+import SubcategoryBarChart from "@/components/charts/subcategory-bar-chart";
+import DiscQuadrantChart from "@/components/charts/disc-quadrant-chart";
+
+type ScoreItem = { categoryId?: string; subcategoryId?: string; name: string; score: number };
+type Result = {
+  resultId: string; participant: { participantId: string; fullName: string }; attemptNumber: number;
+  completedAt: string | null; finalScore: number | null; statusResult: string | null;
+  aiAnalysis: Record<string, unknown> | null; aiAnalysisStatus: string; pdfAvailable: boolean;
+  categories: ScoreItem[]; subcategories: ScoreItem[];
+  disc: { dPercent: number; iPercent: number; sPercent: number; cPercent: number } | null;
+};
+
+export default function ResultPage() {
+  const { attemptId } = useParams<{ attemptId: string }>();
+  const [result, setResult] = useState<Result | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    let timer: number | undefined;
+    let retries = 0;
+    async function refreshResult() {
+      try {
+        const response = await fetch(`/api/results/${encodeURIComponent(attemptId)}`, { cache: "no-store" });
+        const body = await response.json() as Result & { error?: string };
+        if (!response.ok) throw new Error(body.error ?? "Hasil ujian belum tersedia.");
+        if (active) {
+          setResult(body);
+          if (!body.pdfAvailable && retries < 15) {
+            retries += 1;
+            timer = window.setTimeout(refreshResult, 4000);
+          }
+        }
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Gagal memuat hasil ujian.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void refreshResult();
+    return () => { active = false; if (timer !== undefined) window.clearTimeout(timer); };
+  }, [attemptId]);
+  return <main className="page-wrap">
+    <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div><Link href="/" className="text-sm font-semibold text-emerald-800 hover:underline">← Beranda</Link><p className="eyebrow mt-6">Hasil asesmen</p><h1 className="page-title">Laporan hasil ujian</h1><p className="page-lead">Ringkasan ini bersumber dari hasil resmi yang tersimpan untuk percobaan Anda.</p></div>
+      {result?.pdfAvailable && <a className="btn" href={`/api/results/${encodeURIComponent(attemptId)}/download-pdf`} download>↓ Unduh laporan PDF</a>}
+    </header>
+    {loading && <div className="panel panel-pad" role="status">Memuat hasil resmi…</div>}
+    {error && <div className="status-box status-error" role="alert"><strong>Hasil belum dapat ditampilkan.</strong><p className="mt-1">{error}</p><p className="mt-1 text-sm">Pastikan Anda membuka tautan hasil dengan sesi peserta yang sama saat mengikuti ujian. Jika hasil masih diproses, coba kembali nanti.</p><button className="btn btn-secondary mt-4" onClick={() => window.location.reload()}>Coba lagi</button></div>}
+    {result && <>
+      <ResultSummaryCard name={result.participant.fullName} attemptNumber={result.attemptNumber} completedAt={result.completedAt} finalScore={result.finalScore} statusResult={result.statusResult} />
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <section className="panel panel-pad"><h2 className="text-lg font-bold">Profil kompetensi</h2><p className="muted mt-1 text-sm">Perbandingan skor kategori dari asesmen.</p><CategoryRadarChart data={result.categories} /></section>
+        <section className="panel panel-pad"><h2 className="text-lg font-bold">Profil DISC</h2><p className="muted mt-1 text-sm">Ringkasan kecenderungan D, I, S, dan C.</p><DiscQuadrantChart data={result.disc} /></section>
+        <section className="panel panel-pad lg:col-span-2"><h2 className="text-lg font-bold">Rincian subkategori</h2><p className="muted mt-1 text-sm">Skor setiap subkategori yang tersedia.</p><SubcategoryBarChart data={result.subcategories} /></section>
+        <div className="lg:col-span-2"><AiNarrativePanel analysis={result.aiAnalysis} status={result.aiAnalysisStatus} /></div>
+      </div>
+      <section className="panel mt-5 flex flex-wrap items-center justify-between gap-4 p-5">
+        <div><h2 className="font-bold">Simpan salinan hasil</h2><p className="muted mt-1 text-sm">{result.pdfAvailable ? "Dokumen laporan PDF siap diunduh." : "Laporan PDF sedang disiapkan. Status diperbarui otomatis."}</p></div>
+        {result.pdfAvailable ? <a className="btn btn-secondary" href={`/api/results/${encodeURIComponent(attemptId)}/download-pdf`} download>Unduh PDF</a> : <span className="badge badge-amber">Belum tersedia</span>}
+      </section>
+    </>}
+  </main>;
+}

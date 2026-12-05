@@ -1,0 +1,53 @@
+{
+  "name": "exam-system",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint .",
+    "migrate": "tsx scripts/migrate.ts",
+    "seed": "tsx scripts/seed.ts",
+    "create-admin": "tsx scripts/create-admin.ts"
+  },
+  "dependencies": {
+    "@google/genai": "latest",
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
+    "argon2": "^0.45.2",
+    "cloudinary": "latest",
+    "dotenv": "latest",
+    "echarts": "latest",
+    "echarts-for-react": "latest",
+    "googleapis": "latest",
+    "next": "latest",
+    "pg": "latest",
+    "playwright": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/pg": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "autoprefixer": "latest",
+    "eslint": "latest",
+    "eslint-config-next": "latest",
+    "postcss": "latest",
+    "tailwindcss": "3.4.17",
+    "tsx": "latest",
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "argon2@0.45.2": true,
+    "esbuild@0.28.2": true,
+    "protobufjs@7.6.6": true
+  }
+}

@@ -36,10 +36,19 @@ Saat peserta memulai ujian (`attempt_status = 'IN_PROGRESS'`), sistem membekukan
 }
 ```
 
+Aturan `essay_phrase_rules` dikonfigurasi melalui environment variable
+`EXAM_ESSAY_PHRASE_RULES_JSON` sebagai JSON array. Builder memvalidasi setiap
+aturan terhadap soal esai tidak-terukur dan ID subkategori sebelum membekukan
+snapshot; nilai default `[]` berarti tidak ada skor numerik esai.
+
 ### 1.2 Struktur `question_snapshot` (JSONB)
 
 ```json
 {
+  "subcategory_category_mapping": {
+    "SUB00001": "CAT001",
+    "SUB00011": "CAT004"
+  },
   "questions": [
     {
       "question_id": "Q000000001",
