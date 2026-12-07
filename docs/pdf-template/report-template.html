@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Asesmen - {{nama_lengkap}}</title>
+  <link rel="stylesheet" href="report-template.css" />
+</head>
+<body>
+  <!-- BAGIAN 1: IDENTITAS PESERTA (HANYA DITAMPILKAN SEKALI) -->
+  <main class="report-document">
+    <header class="report-header">
+      <div class="brand-lockup">
+        <img class="company-logo" src="{{logo_perusahaan}}" alt="Logo penyelenggara" />
+        <div>
+          <p class="eyebrow">CONFIDENTIAL ASSESSMENT REPORT · ATTEMPT #{{attempt_number}}</p>
+          <h1>Laporan Hasil Asesmen</h1>
+          <p class="report-subtitle">Evaluasi Kompetensi dan Profil Perilaku</p>
+        </div>
+      </div>
+      <div class="document-refs">
+        <span>Kode Verifikasi <strong>{{verification_code}}</strong></span>
+      </div>
+    </header>
+
+    <section class="section identity-section">
+      <div class="section-heading">
+        <span class="section-number">01</span>
+        <div><p class="section-kicker">BAGIAN 1</p><h2>Identitas Peserta</h2></div>
+      </div>
+      <div class="identity-card">
+        <div class="identity-primary">
+          <p class="field-label">Nama lengkap</p>
+          <h3>{{nama_lengkap}}</h3>
+          <span class="identity-id">{{participant_id}}</span>
+        </div>
+        <div class="identity-grid">
+          <div class="field"><span class="field-label">NIK</span><strong>{{nik_ktp}}</strong></div>
+          <div class="field"><span class="field-label">Tempat, tanggal lahir</span><strong>{{tempat_lahir}}, {{tanggal_lahir}}</strong></div>
+          <div class="field"><span class="field-label">Nomor telepon</span><strong>{{phone}}</strong></div>
+          <div class="field"><span class="field-label">Email</span><strong>{{email}}</strong></div>
+          <div class="field field-wide"><span class="field-label">Alamat</span><strong>{{alamat_lengkap}}</strong></div>
+          <div class="field field-wide"><span class="field-label">Waktu penyelesaian asesmen</span><strong>{{completed_at}}</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN 2: DETAIL JAWABAN. Satu blok pertanyaan dijaga agar tidak terpotong. -->
+    <section class="section answers-section">
+      <div class="section-heading">
+        <span class="section-number">02</span>
+        <div><p class="section-kicker">BAGIAN 2</p><h2>Detail Pertanyaan dan Jawaban</h2></div>
+      </div>
+      <div class="answer-legend">
+        <span><i class="legend-dot selected-wrong"></i> Jawaban peserta (tidak tepat)</span>
+        <span><i class="legend-dot correct-answer"></i> Kunci jawaban</span>
+        <span><i class="legend-dot selected-neutral"></i> Jawaban peserta (tanpa benar/salah)</span>
+      </div>
+      <div class="question-list">{{QUESTION_ANSWER_DETAILS}}</div>
+    </section>
+
+    <!-- BAGIAN 3: REKAPITULASI DIMULAI DI HALAMAN BARU -->
+    <section class="section results-section page-break-before">
+      <div class="section-heading">
+        <span class="section-number">03</span>
+        <div><p class="section-kicker">BAGIAN 3</p><h2>Rekapitulasi Hasil Asesmen</h2></div>
+      </div>
+      <div class="score-summary {{status_class}}">
+        <div><p class="field-label">Skor akhir kompetensi</p><div class="final-score">{{final_score}}<small>%</small></div></div>
+        <div class="result-status"><span>Status hasil</span><strong>{{status_result}}</strong></div>
+        <p class="score-note">Skor akhir dihitung dari pertanyaan dengan <code>is_scored = true</code>. Jawaban esai dan pertanyaan nonkompetensi tidak mengubah skor akhir.</p>
+      </div>
+
+      <section class="result-panel">
+        <div class="panel-heading"><h3>Capaian per Kategori</h3><p>Persentase capaian masing-masing kategori</p></div>
+        <div class="category-grid">{{CATEGORY_CHART_COLUMNS}}</div>
+      </section>
+      <section class="result-panel">
+        <div class="panel-heading"><h3>Rincian per Subkategori</h3><p>Persentase indikator berdasarkan bobot jawaban</p></div>
+        <div class="subcategory-list">{{SUBCATEGORY_CHART_ROWS}}</div>
+      </section>
+      <section class="result-panel disc-panel">
+        <div class="panel-heading"><h3>Profil Perilaku DISC</h3><p>Distribusi empat dimensi DISC</p></div>
+        <div class="disc-layout">
+          <div class="disc-metrics">
+            <div class="disc-metric disc-d"><b>D</b><div><span>Dominance</span><strong>{{dominance}}%</strong><i><em style="width:{{dominance}}%"></em></i></div></div>
+            <div class="disc-metric disc-i"><b>I</b><div><span>Influence</span><strong>{{influence}}%</strong><i><em style="width:{{influence}}%"></em></i></div></div>
+            <div class="disc-metric disc-s"><b>S</b><div><span>Steadiness</span><strong>{{steadiness}}%</strong><i><em style="width:{{steadiness}}%"></em></i></div></div>
+            <div class="disc-metric disc-c"><b>C</b><div><span>Conscientiousness</span><strong>{{conscientiousness}}%</strong><i><em style="width:{{conscientiousness}}%"></em></i></div></div>
+          </div>
+          <div class="disc-chart">{{DISC_AREA_CHART}}</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- BAGIAN 4: ANALISIS AI -->
+    <section class="section ai-section">
+      <div class="section-heading">
+        <span class="section-number">04</span>
+        <div><p class="section-kicker">BAGIAN 4</p><h2>Analisis dan Rekomendasi AI</h2></div>
+      </div>
+      <div class="ai-status {{ai_analysis_status_class}}">{{ai_analysis_status_label}}</div>
+      <section class="ai-summary-card">
+        <h3>Sintesis Profil DISC</h3>
+        <p>{{ai_disc_summary}}</p>
+      </section>
+      <div class="ai-columns">
+        <section class="ai-list-card strengths"><h3>Kekuatan yang Terlihat</h3><ul>{{ai_disc_pros_html}}</ul></section>
+        <section class="ai-list-card cautions"><h3>Hal yang Perlu Dijaga</h3><ul>{{ai_disc_cons_html}}</ul></section>
+      </div>
+      <div class="narrative-grid">
+        <article class="narrative-card strength-card"><span>Kekuatan utama</span><h3>{{ai_strength_tagline}}</h3><p>{{ai_strength_text}}</p></article>
+        <article class="narrative-card weakness-card"><span>Area pengembangan</span><h3>{{ai_weakness_tagline}}</h3><p>{{ai_weakness_text}}</p></article>
+        <article class="narrative-card development-card"><span>Rekomendasi pengembangan</span><h3>{{ai_development_tagline}}</h3><p>{{ai_development_text}}</p></article>
+      </div>
+      <p class="ai-method-note">Analisis AI merupakan interpretasi pendukung berdasarkan seluruh jawaban, indikator kategori/subkategori, dan profil DISC. Analisis ini bukan diagnosis psikologis dan tidak mengubah skor akhir.</p>
+    </section>
+
+    <!-- BAGIAN 5: AUTENTIKASI DAN DISCLAIMER -->
+    <section class="section verification-section">
+      <div class="section-heading">
+        <span class="section-number">05</span>
+        <div><p class="section-kicker">BAGIAN 5</p><h2>Autentikasi dan Disclaimer</h2></div>
+      </div>
+      <div class="verification-card">
+        <div><p class="field-label">Verifikasi keaslian dokumen</p><strong class="verification-code">{{verification_code}}</strong><p class="verification-url">{{verification_link}}</p></div>
+        <div class="verification-meta"><span>Portal verifikasi</span><strong>{{verification_url}}</strong><span>Diterbitkan</span><strong>{{created_at}}</strong></div>
+      </div>
+      <div class="disclaimer">
+        <h3>Disclaimer dan Batasan Penggunaan</h3>
+        <p>Hasil tes ini <strong>HANYA</strong> merepresentasikan kompetensi, karakter, dan kondisi peserta pada saat asesmen dilaksanakan. Hasil tes ini <strong>HANYA DAPAT DIGUNAKAN</strong> oleh penyelenggara untuk keperluan penilaian asesmen yang sedang diadakan. Penggunaan, penyebarluasan, atau pemanfaatan hasil tes di luar keperluan tersebut bukan merupakan tanggung jawab penyelenggara dan wajib berdasarkan persetujuan tertulis serta ketentuan hukum yang berlaku.</p>
+      </div>
+    </section>
+
+    <footer class="document-footer"><span>Dokumen rahasia · Hanya untuk keperluan asesmen</span><span>Kode verifikasi: {{verification_code}}</span></footer>
+  </main>
+</body>
+</html>

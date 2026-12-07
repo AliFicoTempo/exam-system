@@ -25,3 +25,28 @@ test("fails when a template contains an unknown or unresolved placeholder", () =
     /Unresolved PDF template placeholder/,
   );
 });
+
+
+test("allows backend-generated question details as a trusted HTML fragment", () => {
+  const questionDetails =
+    '<article class="question-card"><p>Soal 1</p><span>Jawaban peserta</span></article>';
+  const html = renderPlaceholders(
+    "<main>{{QUESTION_ANSWER_DETAILS}}</main>",
+    {},
+    { QUESTION_ANSWER_DETAILS: questionDetails },
+  );
+
+  assert.equal(html, `<main>${questionDetails}</main>`);
+});
+
+test("does not allow unregistered placeholders to inject HTML", () => {
+  assert.throws(
+    () =>
+      renderPlaceholders(
+        "<main>{{nama_lengkap}}</main>",
+        {},
+        { nama_lengkap: "<script>alert(1)</script>" },
+      ),
+    /HTML fragments are not allowed for placeholder: nama_lengkap/,
+  );
+});

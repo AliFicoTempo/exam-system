@@ -56,9 +56,12 @@ export default function TemplateEditorPane() {
   const [listError, setListError] = useState("");
   const [previewError, setPreviewError] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [saveNotice, setSaveNotice] = useState("");
+  const [savedDraftId, setSavedDraftId] = useState("");
   const [pendingSave, setPendingSave] = useState(false);
   const [previewState, setPreviewState] = useState("Tambahkan markup untuk memulai pratinjau.");
   const [publishing, setPublishing] = useState("");
+  const editorRef = useRef<HTMLElement>(null);
   const previewVersion = useRef(0);
 
   const loadTemplates = useCallback(async () => {
@@ -110,7 +113,7 @@ export default function TemplateEditorPane() {
   }, [htmlTemplate, cssTemplate]);
 
   async function saveTemplate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setPendingSave(true); setSaveError("");
+    event.preventDefault(); setPendingSave(true); setSaveError(""); setSaveNotice("");
     try {
       const response = await fetch("/api/admin/pdf-templates", {
         method: "POST", headers: { "content-type": "application/json" },
@@ -119,6 +122,7 @@ export default function TemplateEditorPane() {
       const body = await response.json() as { template?: Pick<Template, "template_id" | "version_number" | "template_name" | "template_status">; error?: string };
       if (!response.ok || !body.template) throw new Error(body.error ?? "Template tidak dapat disimpan.");
       setSelectedTemplateId(body.template.template_id);
+      setSavedDraftId(body.template.template_id);
       const updatedTemplates = await loadTemplates();
       const created = updatedTemplates.find((item) => item.template_id === body.template?.template_id && item.version_number === body.template.version_number);
       if (created) {
@@ -127,6 +131,8 @@ export default function TemplateEditorPane() {
         setCssTemplate(created.css_template);
       }
       setSaveError("");
+      setSaveNotice("Versi template tersimpan sebagai draft. Publikasikan agar digunakan untuk PDF yang dibuat berikutnya.");
+      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (cause) { setSaveError(cause instanceof Error ? cause.message : "Template tidak dapat disimpan."); }
     finally { setPendingSave(false); }
   }
@@ -137,20 +143,27 @@ export default function TemplateEditorPane() {
       const body = await response.json() as { published?: boolean; error?: string };
       if (!response.ok || !body.published) throw new Error(body.error ?? "Template tidak dapat diterbitkan.");
       await loadTemplates();
+      if (savedDraftId === templateId) {
+        setSavedDraftId("");
+        setSaveNotice("Template berhasil dipublikasikan untuk PDF yang dibuat berikutnya.");
+      }
     } catch (cause) { setListError(cause instanceof Error ? cause.message : "Template tidak dapat diterbitkan."); }
     finally { setPublishing(""); }
   }
   function useStarter() { setHtmlTemplate(starterHtml); setCssTemplate(starterCss); setPreviewError(""); }
   function editTemplate(template: Template) {
     setSelectedTemplateId(template.template_id);
+    setSavedDraftId("");
     setName(template.template_name);
     setHtmlTemplate(template.html_template);
     setCssTemplate(template.css_template);
     setSaveError("");
+    setSaveNotice("");
     setPreviewError("");
+    editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   return <div className="space-y-6">
-    <section className="panel panel-pad">
+    <section ref={editorRef} className="panel panel-pad">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">Editor template</h2><p className="muted mt-1 text-sm">Tulis markup HTML dan CSS laporan. Pratinjau berasal dari endpoint server.</p></div><button type="button" className="btn btn-secondary min-h-9 px-3 py-1 text-sm" onClick={useStarter}>Muat kerangka awal</button></div>
       <form onSubmit={saveTemplate} className="space-y-4">
         <label className="block"><span className="field-label">Nama template</span><input className="field-control" required maxLength={120} value={name} onChange={(event) => setName(event.target.value)} placeholder="Contoh: Laporan asesmen standar" /></label>
@@ -160,7 +173,11 @@ export default function TemplateEditorPane() {
         <p className="text-xs text-slate-500" aria-live="polite">{previewState}</p>
         {previewError && <p className="status-box status-error" role="alert">{previewError}</p>}
         {saveError && <p className="status-box status-error" role="alert">{saveError}</p>}
-        <button className="btn" disabled={pendingSave || !name.trim() || !htmlTemplate.trim()}>{pendingSave ? "Menyimpan…" : "Simpan versi template"}</button>
+        {saveNotice && <p className="status-box" role="status">{saveNotice}</p>}
+        <div className="flex flex-wrap gap-2">
+          <button className="btn" disabled={pendingSave || !name.trim() || !htmlTemplate.trim()}>{pendingSave ? "Menyimpan…" : "Simpan versi template"}</button>
+          {savedDraftId && <button type="button" className="btn btn-secondary" disabled={publishing === savedDraftId} onClick={() => void publish(savedDraftId)}>{publishing === savedDraftId ? "Mempublikasikan…" : "Publikasikan versi ini"}</button>}
+        </div>
       </form>
     </section>
     <section className="panel overflow-hidden">
@@ -172,7 +189,7 @@ export default function TemplateEditorPane() {
       {listError && <p className="status-box status-error mb-4" role="alert">{listError}</p>}
       {templates.length ? <div className="data-table-wrap"><table className="data-table">
         <thead><tr><th>Nama</th><th>Versi</th><th>Status</th><th>Dibuat</th><th>Dipublikasikan</th><th>Aksi</th></tr></thead>
-        <tbody>{templates.map((template) => <tr key={`${template.template_id}-${template.version_number}`}><td className="font-semibold">{template.template_name}</td><td>v{template.version_number}</td><td><span className="badge">{template.template_status}</span></td><td>{new Date(template.created_at).toLocaleDateString("id-ID")}</td><td>{template.published_at ? new Date(template.published_at).toLocaleDateString("id-ID") : "—"}</td><td><div className="flex flex-wrap gap-2"><button className="btn btn-secondary min-h-9 px-3 py-1 text-xs" onClick={() => editTemplate(template)}>Edit</button><button className="btn min-h-9 px-3 py-1 text-xs" disabled={publishing === template.template_id || template.template_status === "PUBLISHED"} onClick={() => void publish(template.template_id)}>{publishing === template.template_id ? "…" : template.template_status === "PUBLISHED" ? "Aktif" : "Publikasikan"}</button></div></td></tr>)}</tbody>
+        <tbody>{templates.map((template) => <tr key={`${template.template_id}-${template.version_number}`}><td className="font-semibold">{template.template_name}</td><td>v{template.version_number}</td><td><span className="badge">{template.template_status}</span></td><td>{new Date(template.created_at).toLocaleDateString("id-ID")}</td><td>{template.published_at ? new Date(template.published_at).toLocaleDateString("id-ID") : "—"}</td><td><div className="flex flex-wrap gap-2"><button type="button" className="btn btn-secondary min-h-9 px-3 py-1 text-xs" onClick={() => editTemplate(template)}>Edit</button><button type="button" className="btn min-h-9 px-3 py-1 text-xs" disabled={publishing === template.template_id || template.template_status === "PUBLISHED"} onClick={() => void publish(template.template_id)}>{publishing === template.template_id ? "…" : template.template_status === "PUBLISHED" ? "Aktif" : "Publikasikan"}</button></div></td></tr>)}</tbody>
       </table></div> : !listError && <p className="muted py-6 text-center text-sm">Belum ada template yang tersimpan di server.</p>}
     </section>
   </div>;

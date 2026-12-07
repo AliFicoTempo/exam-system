@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import { uploadPrivatePdf } from "@/lib/google-drive/client";
+import { uploadPrivatePdf } from "@/lib/tigris/client";
 import { encryptPdf } from "@/lib/pdf/qpdf-encryptor";
 import { renderHtmlToPdf } from "@/lib/pdf/playwright-renderer";
 
 export interface GeneratedReportPdf {
-  fileId: string;
+  storageKey: string;
   pdfHash: string;
 }
 
@@ -16,6 +16,6 @@ export async function generateAndUploadReportPdf(input: {
   const plainPdf = await renderHtmlToPdf(input.html);
   const encryptedPdf = await encryptPdf(plainPdf, input.password);
   const pdfHash = createHash("sha256").update(encryptedPdf).digest("hex");
-  const { fileId } = await uploadPrivatePdf(encryptedPdf, input.fileName);
-  return { fileId, pdfHash };
+  const { storageKey } = await uploadPrivatePdf(encryptedPdf, input.fileName);
+  return { storageKey, pdfHash };
 }

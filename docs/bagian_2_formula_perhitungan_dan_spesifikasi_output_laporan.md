@@ -365,7 +365,7 @@ Template HTML (`db_pdf_templates.html_template`) menggunakan placeholder datar `
 ### 8.2 Aturan Keamanan Rendering Template
 
 1. **HTML Escaping Wajib:** Seluruh data input pengguna dan teks dari AI wajib di-escape (`&`, `<`, `>`, `"`, `'`) sebelum dimasukkan ke template untuk mencegah injeksi HTML/XSS di dalam Chromium headless.
-2. **Strict Placeholder Validation:** Setelah semua placeholder resmi diganti, backend memindai sisa pola `{{...}}`. Jika masih ditemukan placeholder yang tidak dikenal atau belum terisi, proses render **wajib digagalkan** (*throw error*) agar PDF cacat tidak pernah diunggah ke Google Drive.
+2. **Strict Placeholder Validation:** Setelah semua placeholder resmi diganti, backend memindai sisa pola `{{...}}`. Jika masih ditemukan placeholder yang tidak dikenal atau belum terisi, proses render **wajib digagalkan** (*throw error*) agar PDF cacat tidak pernah diunggah ke Tigris.
 
 ---
 
@@ -383,4 +383,4 @@ Template HTML (`db_pdf_templates.html_template`) menggunakan placeholder datar `
    * Ambil template berstatus `'PUBLISHED'` dari `db_pdf_templates`.
    * Render HTML/CSS menjadi PDF melalui **Playwright + Chromium**.
    * Enkripsi file PDF dengan **qpdf** menggunakan password `ddmmyyyy` dari `db_participants.date_of_birth`.
-   * Hitung `SHA-256` file terenkripsi, unggah ke folder privat **Google Drive API v3**, lalu simpan `pdf_template_id`, `pdf_storage_key`, `pdf_hash`, dan `pdf_generated_at` ke `db_results`.
+   * Hitung `SHA-256` file terenkripsi, unggah ke private bucket **Tigris Object Storage**, lalu simpan `pdf_template_id`, `pdf_storage_key`, `pdf_hash`, dan `pdf_generated_at` ke `db_results`.

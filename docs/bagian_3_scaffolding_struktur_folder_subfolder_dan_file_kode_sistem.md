@@ -207,7 +207,7 @@ exam-system/
     │   │   └── transaction.ts
     │   ├── cloudinary/
     │   │   └── client.ts
-    │   ├── google-drive/
+    │   ├── tigris/
     │   │   └── client.ts
     │   ├── gemini/
     │   │   └── client.ts
@@ -261,7 +261,7 @@ exam-system/
 | `lib/db/pool.ts` | Menginisialisasi satu instance `pg.Pool` terpusat ke Neon PostgreSQL (SSL aktif, konfigurasi `max`, `idleTimeoutMillis`, `connectionTimeoutMillis`). |
 | `lib/db/transaction.ts` | Menyediakan helper `withTransaction(async (client: PoolClient) => ...)` yang otomatis menjalankan `BEGIN`, `COMMIT`, dan `ROLLBACK` serta melepaskan koneksi kembali ke pool. |
 | `lib/cloudinary/client.ts` | Mengelola unggahan gambar soal/opsi ke Cloudinary dan validasi URL media. |
-| `lib/google-drive/client.ts` | Mengunggah file PDF terenkripsi ke folder privat Google Drive API v3 dan membaca stream file saat diunduh. |
+| `lib/tigris/client.ts` | Mengunggah file PDF terenkripsi ke private bucket Tigris Object Storage dan membaca stream file saat diunduh. |
 | `lib/gemini/client.ts` | Klien utama Google Gemini SDK untuk generasi analisis kualitatif terstruktur. |
 | `lib/openrouter/client.ts` | Klien cadangan (*fallback*) OpenRouter API apabila layanan Gemini mengalami gangguan atau *rate limit*. |
 | `lib/pdf/playwright-renderer.ts` | Menjalankan Chromium headless via Playwright untuk merender gabungan HTML + CSS menjadi buffer PDF A4. |
@@ -309,7 +309,7 @@ Seluruh komunikasi ke PostgreSQL wajib menggunakan **parameterized queries (`$1`
 6. **`pdf-designer/`, `ai-analysis/`, dan `reports/`**:
    * `placeholder.renderer.ts`: Mengganti seluruh placeholder datar `{{...}}` dengan data ter-escape dan memvalidasi tidak ada placeholder tersisa sebelum render.
    * `ai-analyzer.service.ts`: Mengirim seluruh riwayat jawaban (`is_scored = TRUE` maupun `FALSE`) ke Gemini SDK (fallback OpenRouter API) dan memvalidasi hasil JSON.
-   * `report-pipeline.worker.ts`: Orkestrasi asinkron di proses Node.js: Jalankan AI $\rightarrow$ Render HTML/CSS via Playwright $\rightarrow$ Enkripsi AES-256 via `qpdf` (`ddmmyyyy`) $\rightarrow$ Unggah ke Google Drive API v3 $\rightarrow$ Update `db_results`.
+   * `report-pipeline.worker.ts`: Orkestrasi asinkron di proses Node.js: Jalankan AI $\rightarrow$ Render HTML/CSS via Playwright $\rightarrow$ Enkripsi AES-256 via `qpdf` (`ddmmyyyy`) $\rightarrow$ Unggah ke Tigris Object Storage $\rightarrow$ Update `db_results`.
 
 ---
 

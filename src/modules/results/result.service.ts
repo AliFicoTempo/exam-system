@@ -74,7 +74,7 @@ export async function getParticipantResult(
     statusResult: row.status_result,
     aiAnalysis: row.ai_analysis,
     aiAnalysisStatus: row.ai_analysis_status,
-    pdfAvailable: row.pdf_storage_key !== null,
+    pdfAvailable: row.pdf_storage_key?.startsWith("reports/") === true,
     categories: categories.rows.map((item) => ({
       categoryId: item.category_id,
       name: item.category_name,
@@ -94,4 +94,45 @@ export async function getParticipantResult(
         }
       : null,
   };
+}
+
+export async function getAdminAttemptDetails(attemptId: string) {
+  const attemptResult = await pool.query<{
+    participant_id: string;
+    full_name: string;
+    nik: string;
+    phone: string;
+    email: string;
+    attempt_id: string;
+    attempt_number: number;
+    attempt_status: string;
+    started_at: Date;
+    completed_at: Date | null;
+    result_id: string | null;
+    scoring_status: string | null;
+    final_score: string | null;
+    status_result: string | null;
+    pdf_storage_key: string | null;
+    ai_analysis_status: string | null;
+  }>(
+    `SELECT p.participant_id, p.full_name, p.nik, p.phone, p.email,
+            pt.attempt_id, pt.attempt_number, pt.attempt_status,
+            pt.started_at, pt.completed_at, r.result_id, r.scoring_status,
+            r.final_score, r.status_result, r.pdf_storage_key,
+            r.ai_analysis_status
+     FROM db_participant_test pt
+     JOIN db_participants p ON p.participant_id = pt.participant_id
+     LEFT JOIN db_results r ON r.attempt_id = pt.attempt_id
+     WHERE pt.attempt_id = $1`,
+    [attemptId],
+  );
+  const attempt = attemptResult.rows[0];
+  if (!attempt) throw new HttpError("Percobaan tidak ditemukan.", 404);
+
+  const result =
+    attempt.result_id && attempt.scoring_status === "COMPLETED"
+      ? await getParticipantResult(attemptId, attempt.participant_id)
+      : null;
+
+  return { attempt, result };
 }

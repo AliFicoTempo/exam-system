@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/db/pool";
 import { errorResponse, HttpError } from "@/lib/http";
-import { downloadPrivatePdf } from "@/lib/google-drive/client";
+import { downloadPrivatePdf } from "@/lib/tigris/client";
 import { requireAdminSession } from "@/lib/security/admin-session";
 import { readParticipantSession } from "@/lib/security/participant-session";
 import { requireParticipantSession } from "@/lib/security/participant-session";
@@ -38,8 +38,23 @@ export async function GET(request: NextRequest, context: RouteContext) {
     if (!row.pdf_storage_key) {
       throw new HttpError("PDF belum selesai dibuat. Silakan coba beberapa saat lagi.", 409);
     }
+    if (!row.pdf_storage_key.startsWith("reports/")) {
+      throw new HttpError(
+        "PDF lama belum dipindahkan ke Tigris. Minta admin membuat ulang laporan PDF.",
+        409,
+      );
+    }
 
-    const pdf = await downloadPrivatePdf(row.pdf_storage_key);
+    let pdf: Buffer;
+    try {
+      pdf = await downloadPrivatePdf(row.pdf_storage_key);
+    } catch (error) {
+      console.error("Tigris PDF download failed.", error);
+      throw new HttpError(
+        "File PDF tidak ditemukan atau tidak dapat diakses di penyimpanan. Minta admin membuat ulang PDF.",
+        502,
+      );
+    }
     return new NextResponse(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",

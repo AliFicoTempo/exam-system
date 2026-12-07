@@ -37,11 +37,18 @@ export function renderReportHtml(
   values: PlaceholderValues,
   trustedFragments: TrustedHtmlFragments,
 ): string {
-  if (!template.htmlTemplate.includes("{{CSS_TEMPLATE}}")) {
-    throw new Error("PDF template must include the {{CSS_TEMPLATE}} placeholder.");
+  const cssPlaceholder = /\{\{\s*CSS_TEMPLATE\s*\}\}/;
+  let htmlTemplate = template.htmlTemplate;
+  if (!cssPlaceholder.test(htmlTemplate)) {
+    const styleElement = "<style>{{CSS_TEMPLATE}}</style>";
+    const headClose = /<\/head\s*>/i;
+    htmlTemplate = headClose.test(htmlTemplate)
+      ? htmlTemplate.replace(headClose, `${styleElement}$&`)
+      : `${styleElement}${htmlTemplate}`;
   }
+
   return renderPlaceholders(
-    template.htmlTemplate,
+    htmlTemplate,
     values,
     { ...trustedFragments, CSS_TEMPLATE: template.cssTemplate },
   );

@@ -35,7 +35,7 @@ export default function ParticipantTable({ attempts }: { attempts: ParticipantAt
         <td>{item.status_result ? <Badge tone={tone(item.status_result)}>{item.status_result}</Badge> : <span className="text-slate-400">—</span>}</td>
         <td>{item.final_score === null ? "—" : Number(item.final_score).toLocaleString("id-ID", { maximumFractionDigits: 2 })}</td>
         <td><div className="flex flex-wrap gap-2"><Link className="btn btn-secondary min-h-9 px-3 py-1 text-xs" href={`/dashboard/participants/${encodeURIComponent(item.attempt_id)}`}>Detail</Link>
-          {item.pdf_storage_key && <a className="btn btn-secondary min-h-9 px-3 py-1 text-xs" href={`/api/results/${encodeURIComponent(item.attempt_id)}/download-pdf`}>Unduh PDF</a>}
+          {item.pdf_storage_key?.startsWith("reports/") && <a className="btn btn-secondary min-h-9 px-3 py-1 text-xs" href={`/api/results/${encodeURIComponent(item.attempt_id)}/download-pdf`}>Unduh PDF</a>}
           {item.status_result === "GAGAL" && <button className="btn min-h-9 px-3 py-1 text-xs" onClick={() => setRemedial(item)}>Buat remidi</button>}</div></td>
       </tr>)}</tbody>
     </table></div>
