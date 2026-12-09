@@ -1,8 +1,11 @@
 export type UiSound =
+  | "blocked"
   | "button_hard"
+  | "completed"
   | "panel_expand"
   | "success_blip"
-  | "toggle";
+  | "toggle"
+  | "warning";
 
 export const UI_SOUND_EVENT = "exam:ui-sound";
 

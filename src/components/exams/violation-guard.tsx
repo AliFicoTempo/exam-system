@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { playUiSound } from "@/lib/ui-sounds";
 
 export function ViolationGuard({
   attemptId,
@@ -28,6 +29,10 @@ export function ViolationGuard({
       });
     }, 1000);
     return () => window.clearInterval(timer);
+  }, [warning, warningSession]);
+
+  useEffect(() => {
+    if (warning) playUiSound("blocked");
   }, [warning, warningSession]);
 
   useEffect(() => {

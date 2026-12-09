@@ -10,6 +10,12 @@ export type LockoutAction =
   | { kind: "failed"; lock?: "five_minutes" | "ten_minutes" | "permanent" }
   | { kind: "authenticated" };
 
+export function formatLockoutDuration(totalSeconds: number): string {
+  const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return `${minutes}:${seconds}`;
+}
+
 export function getLockoutAction(
   state: AdminLockState,
   passwordMatches: boolean,

@@ -1,6 +1,6 @@
 import { verifyPassword } from "@/lib/security/password";
 import { withTransaction, selectForUpdate } from "@/lib/db/transaction";
-import { getLockoutAction, type AdminLockState } from "./lockout.policy";
+import { formatLockoutDuration, getLockoutAction, type AdminLockState } from "./lockout.policy";
 import { HttpError } from "@/lib/http";
 import { validateUnlockCode } from "@/lib/security/crypto-token";
 import { pool } from "@/lib/db/pool";
@@ -46,7 +46,7 @@ export async function authenticateAdmin(
       return {
         kind: "failure" as const,
         status: 423,
-        message: `Akun terkunci. Coba kembali dalam ${retrySeconds} detik.`,
+        message: `Akun terkunci. Coba kembali dalam ${formatLockoutDuration(retrySeconds)}.`,
       };
     }
 

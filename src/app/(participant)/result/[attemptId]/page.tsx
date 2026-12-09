@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import ResultSummaryCard from "@/components/reports/result-summary-card";
@@ -8,6 +8,7 @@ import AiNarrativePanel from "@/components/reports/ai-narrative-panel";
 import CategoryRadarChart from "@/components/charts/category-radar-chart";
 import SubcategoryBarChart from "@/components/charts/subcategory-bar-chart";
 import DiscQuadrantChart from "@/components/charts/disc-quadrant-chart";
+import { playUiSound } from "@/lib/ui-sounds";
 
 type ScoreItem = { categoryId?: string; subcategoryId?: string; name: string; score: number };
 type Result = {
@@ -23,6 +24,7 @@ export default function ResultPage() {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const completedSoundPlayed = useRef(false);
   useEffect(() => {
     let active = true;
     let timer: number | undefined;
@@ -34,6 +36,10 @@ export default function ResultPage() {
         if (!response.ok) throw new Error(body.error ?? "Hasil ujian belum tersedia.");
         if (active) {
           setResult(body);
+          if (body.finalScore !== null && body.statusResult && !completedSoundPlayed.current) {
+            completedSoundPlayed.current = true;
+            playUiSound("completed");
+          }
           const aiNeedsRetry = !["COMPLETED", "READY", "SUCCESS"].includes(body.aiAnalysisStatus?.toUpperCase());
           if ((!body.pdfAvailable || aiNeedsRetry) && retries < 15) {
             retries += 1;

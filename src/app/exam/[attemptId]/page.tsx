@@ -27,10 +27,13 @@ export default function ExamPage() {
   const [questionSeconds, setQuestionSeconds] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [showQuestionTimeout, setShowQuestionTimeout] = useState(false);
   const skipLock = useRef("");
   const globalExpiryLock = useRef(false);
   const serverOffsetMs = useRef(0);
   const previousQuestionId = useRef<string | null>(null);
+  const warningDeadline = useRef<string | null>(null);
+  const lastWarningSecond = useRef<number | null>(null);
 
   useEffect(() => {
     const questionId = exam?.question?.question_id;
@@ -81,6 +84,7 @@ export default function ExamPage() {
     setPending(true);
     setMessage("Waktu soal habis. Mencatat soal sebagai dilewati…");
     try {
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 900));
       const response = await fetch(`/api/exam/${encodeURIComponent(attemptId)}/answer`, {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ question_index: exam.currentQuestionIndex, skip: true }),
@@ -89,14 +93,20 @@ export default function ExamPage() {
       if (!response.ok) throw new Error(result.error ?? "Soal yang dilewati belum dapat disimpan.");
       await loadState();
       setMessage("");
+      setShowQuestionTimeout(false);
     } catch (error) {
       skipLock.current = "";
+      setShowQuestionTimeout(false);
       setMessage(error instanceof Error ? error.message : "Gagal melewati soal.");
     } finally { setPending(false); }
   }, [attemptId, exam, loadState, pending]);
 
   useEffect(() => {
     if (!exam || exam.attemptStatus !== "IN_PROGRESS") return;
+    if (warningDeadline.current !== exam.questionDeadlineAt) {
+      warningDeadline.current = exam.questionDeadlineAt ?? null;
+      lastWarningSecond.current = null;
+    }
     const timer = window.setInterval(() => {
       const globalRemaining = Math.max(0, Math.ceil((new Date(exam.deadlineAt).getTime() - serverNow()) / 1000));
       setGlobalSeconds(globalRemaining);
@@ -113,7 +123,14 @@ export default function ExamPage() {
       if (exam.questionDeadlineAt) {
         const remaining = Math.max(0, Math.ceil((new Date(exam.questionDeadlineAt).getTime() - serverNow()) / 1000));
         setQuestionSeconds(remaining);
-        if (remaining === 0) void submitSkip();
+        if (remaining > 0 && remaining <= 3 && lastWarningSecond.current !== remaining) {
+          lastWarningSecond.current = remaining;
+          playUiSound("warning");
+        }
+        if (remaining === 0) {
+          setShowQuestionTimeout(true);
+          void submitSkip();
+        }
       }
     }, 500);
     return () => window.clearInterval(timer);
@@ -149,6 +166,12 @@ export default function ExamPage() {
   }
   return <main className="narrow-wrap">
     <ViolationGuard attemptId={attemptId} onViolation={() => { void loadState(); }} />
+    {showQuestionTimeout && <div className="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="question-timeout-title">
+      <section className="modal-card max-w-md text-center">
+        <h2 id="question-timeout-title" className="text-xl font-bold text-amber-700">Waktu pertanyaan habis</h2>
+        <p className="mt-3 text-sm leading-6 text-slate-700">Pertanyaan ini akan dilewati otomatis. Ujian akan dilanjutkan sebentar lagi.</p>
+      </section>
+    </div>}
     <header className="mb-5 flex items-center justify-between gap-3">
       <div className="brand-mark"><span className="brand-icon" aria-hidden="true">A</span><span>Asesmen berlangsung</span></div>
       <span className="badge">Jangan tutup halaman ini</span>

@@ -7,6 +7,7 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,8 +42,15 @@ export default function AdminLoginPage() {
         <input id="username" name="username" autoComplete="username" required maxLength={80}
           className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" />
         <label className="mt-4 block text-sm font-medium" htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" required
-          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" />
+        <div className="relative mt-1">
+          <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required
+            className="w-full rounded-md border border-slate-300 px-3 py-2 pr-28" />
+          <button type="button" className="absolute inset-y-0 right-0 px-3 text-lg text-slate-600 hover:text-slate-900"
+            aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"} title={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+            aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>
+            <span aria-hidden="true">{showPassword ? "🔓" : "🔒"}</span>
+          </button>
+        </div>
         {message && <p role="alert" className="mt-4 text-sm text-red-700">{message}</p>}
         <button disabled={pending} className="mt-6 w-full rounded-md bg-slate-900 px-4 py-2 font-semibold text-white disabled:opacity-60">
           {pending ? "Memeriksa..." : "Masuk"}

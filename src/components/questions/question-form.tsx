@@ -49,7 +49,7 @@ export default function QuestionForm({ initial, onSaved }: { initial?: QuestionI
       <div className="mb-5"><h2 className="text-lg font-bold">Informasi soal</h2><p className="muted mt-1 text-sm">Gunakan ID yang konsisten dengan konfigurasi asesmen.</p></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="ID soal" name="question_id" required maxLength={10} value={question.question_id} disabled={Boolean(initial)} onChange={(event) => setQuestion({ ...question, question_id: event.target.value })} />
-        <Input label="ID tipe soal" name="type_id" required maxLength={20} value={question.type_id} onChange={(event) => setQuestion({ ...question, type_id: event.target.value })} hint='Gunakan QT001 untuk pilihan tunggal dan QT002 untuk esai.' />
+        <Input label="ID tipe soal" name="type_id" required maxLength={20} value={question.type_id} onChange={(event) => setQuestion({ ...question, type_id: event.target.value })} />
         <div className="sm:col-span-2"><Textarea label="Teks soal" name="question_text" required rows={4} value={question.question_text} onChange={(event) => setQuestion({ ...question, question_text: event.target.value })} /></div>
         <label className="flex items-start gap-3 rounded-lg bg-slate-50 p-3 text-sm sm:col-span-2"><input type="checkbox" checked={question.is_scored} onChange={(event) => setQuestion({ ...question, is_scored: event.target.checked })} className="mt-1 accent-emerald-800" /><span><strong>Soal dinilai</strong><span className="mt-1 block text-slate-500">Nonaktifkan bila jawaban tidak berkontribusi pada skor.</span></span></label>
       </div>

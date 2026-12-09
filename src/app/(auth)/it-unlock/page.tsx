@@ -6,6 +6,7 @@ export default function ItUnlockPage() {
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
   const [pending, setPending] = useState(false);
+  const [showCode, setShowCode] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,8 +40,15 @@ export default function ItUnlockPage() {
         <h1 className="mt-2 text-2xl font-bold">Buka kunci admin</h1>
         <p className="mt-2 text-sm text-slate-600">Masukkan kode UNLOCK untuk mereset status kunci admin.</p>
         <label className="mt-6 block text-sm font-medium" htmlFor="code">Kode UNLOCK</label>
-        <input id="code" name="code" type="password" autoComplete="off" required maxLength={256}
-          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" />
+        <div className="relative mt-1">
+          <input id="code" name="code" type={showCode ? "text" : "password"} autoComplete="off" required maxLength={256}
+            className="w-full rounded-md border border-slate-300 px-3 py-2 pr-28" />
+          <button type="button" className="absolute inset-y-0 right-0 px-3 text-lg text-slate-600 hover:text-slate-900"
+            aria-label={showCode ? "Sembunyikan kode UNLOCK" : "Tampilkan kode UNLOCK"} title={showCode ? "Sembunyikan kode UNLOCK" : "Tampilkan kode UNLOCK"}
+            aria-pressed={showCode} onClick={() => setShowCode((visible) => !visible)}>
+            <span aria-hidden="true">{showCode ? "🔓" : "🔒"}</span>
+          </button>
+        </div>
         {message && <p role="status" className={`mt-4 text-sm ${success ? "text-emerald-700" : "text-red-700"}`}>{message}</p>}
         <button disabled={pending} className="mt-6 w-full rounded-md bg-slate-900 px-4 py-2 font-semibold text-white disabled:opacity-60">
           {pending ? "Memverifikasi..." : "Reset kunci"}
