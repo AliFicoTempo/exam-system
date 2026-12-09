@@ -23,4 +23,4 @@ Verification performed in this environment:
 Not verified here:
 
 - `npm run type-check`, `npm run build`, and end-to-end PDF rendering. The execution environment has Node.js 22 while this project declares Node.js `>=24 <25`; dependency installation did not complete in the available execution window. Run the project checks under Node.js 24 before deployment.
-- Live Neon migration/seed, Tigris Object Storage upload, qpdf encryption, and browser-level page-break inspection require the project's configured external services and runtime.
+- Live Neon migration/seed, Tigris Object Storage upload, and browser-level page-break inspection require the project's configured external services and runtime. Generated report PDFs are not encrypted with a password.

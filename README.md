@@ -42,7 +42,7 @@ PDF lama yang `pdf_storage_key`-nya masih berupa Google Drive file ID perlu dibu
 - Remedial hanya dapat dibuat dari hasil terbaru berstatus `GAGAL`; tautan berlaku tujuh hari.
 - Snapshot soal dan konfigurasi skor disimpan per percobaan agar perubahan bank soal tidak mengubah percobaan yang sudah berjalan.
 - Skor kompetensi akhir dihitung terpisah dari analisis psikometri/esai.
-- PDF terenkripsi disimpan di private bucket Tigris Object Storage melalui S3-compatible API; gambar/media dikelola melalui Cloudinary.
+- PDF tanpa password disimpan di private bucket Tigris Object Storage melalui S3-compatible API; gambar/media dikelola melalui Cloudinary.
 - Kredensial Tigris hanya digunakan di server. Jangan membuat bucket PDF menjadi public dan jangan mengekspos access key ke browser.
 
 ## Catatan data awal

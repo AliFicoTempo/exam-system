@@ -32,8 +32,19 @@ export default function ResultPage() {
     async function refreshResult() {
       try {
         const response = await fetch(`/api/results/${encodeURIComponent(attemptId)}`, { cache: "no-store" });
-        const body = await response.json() as Result & { error?: string };
-        if (!response.ok) throw new Error(body.error ?? "Hasil ujian belum tersedia.");
+        const responseText = await response.text();
+        let body: (Result & { error?: string }) | null = null;
+        if (responseText) {
+          try {
+            body = JSON.parse(responseText) as Result & { error?: string };
+          } catch {
+            if (response.ok) throw new Error("Server mengirim respons hasil yang tidak valid.");
+          }
+        }
+        if (!response.ok) {
+          throw new Error(body?.error ?? `Server gagal memuat hasil ujian (HTTP ${response.status}).`);
+        }
+        if (!body) throw new Error("Server mengirim respons hasil yang kosong.");
         if (active) {
           setResult(body);
           if (body.finalScore !== null && body.statusResult && !completedSoundPlayed.current) {

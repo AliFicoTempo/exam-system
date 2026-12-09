@@ -19,7 +19,6 @@ import {
   formatPercent,
   type DiscPercentages,
 } from "./chart-fragment.builder";
-import { generateAndUploadReportPdf } from "./pdf-generator.service";
 
 interface SnapshotAnswer {
   answer_id: string;
@@ -52,7 +51,6 @@ interface ReportRow {
   email: string;
   date_of_birth: string;
   completed_at: Date | string | null;
-  date_of_birth_password: string;
   ai_analysis_status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
   ai_analysis: unknown;
   pdf_storage_key: string | null;
@@ -196,7 +194,6 @@ async function loadReportData(resultId: string): Promise<{
             pt.attempt_number, pt.participant_id, pt.question_snapshot,
             p.full_name, p.nik, p.birth_place, p.full_address, p.phone, p.email,
             TO_CHAR(p.date_of_birth, 'DD-MM-YYYY') AS date_of_birth,
-            TO_CHAR(p.date_of_birth, 'DDMMYYYY') AS date_of_birth_password,
             pt.completed_at, r.ai_analysis_status, r.ai_analysis,
             r.pdf_storage_key
      FROM db_results r
@@ -394,9 +391,9 @@ async function processReport(resultId: string, forceRegeneratePdf = false): Prom
       data.answerRows,
     ),
   });
+  const { generateAndUploadReportPdf } = await import("./pdf-generator.service");
   const { storageKey, pdfHash } = await generateAndUploadReportPdf({
     html,
-    password: data.report.date_of_birth_password,
     fileName: `assessment-${data.report.participant_id}-${data.report.attempt_number}.pdf`,
   });
 

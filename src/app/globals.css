@@ -193,6 +193,12 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
 .sound-toggle { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 70; display: inline-flex; min-height: 2.6rem; align-items: center; justify-content: center; gap: .45rem; border: 1px solid rgb(219 229 223 / 90%); border-radius: 999px; background: rgb(255 255 255 / 94%); padding: .55rem .8rem; color: #355f52; font-size: .75rem; font-weight: 700; box-shadow: 0 5px 20px rgb(24 38 33 / 10%); backdrop-filter: blur(12px); cursor: pointer; }
 .sound-toggle:hover { background: #f2f7f3; }
 .sound-toggle > span:first-child { font-size: .9rem; }
+.hourglass-anim { display: inline-block; animation: hourglass-flip 2s ease-in-out infinite; }
+@keyframes hourglass-flip {
+  0%, 45% { transform: rotate(0deg); }
+  50%, 95% { transform: rotate(180deg); }
+  100% { transform: rotate(360deg); }
+}
 
 @media (max-width: 760px) {
   .admin-sidebar { width: 64px; padding-inline: .4rem; }

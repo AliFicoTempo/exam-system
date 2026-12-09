@@ -27,6 +27,7 @@ export default function ExamPage() {
   const [questionSeconds, setQuestionSeconds] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [resultAvailable, setResultAvailable] = useState(false);
   const [showQuestionTimeout, setShowQuestionTimeout] = useState(false);
   const skipLock = useRef("");
   const globalExpiryLock = useRef(false);
@@ -56,16 +57,21 @@ export default function ExamPage() {
     const response = await fetch(`/api/exam/${encodeURIComponent(attemptId)}/state`, { cache: "no-store" });
     const state = await response.json() as ExamState & { error?: string };
     if (!response.ok) throw new Error(state.error ?? "Gagal memuat ujian.");
-    setExam(state);
     setSelectedAnswer("");
     setEssay("");
     serverOffsetMs.current = new Date(state.serverTime).getTime() - Date.now();
     updateClocks(state);
     if (state.attemptStatus === "EXPIRED" || (state.attemptStatus === "IN_PROGRESS" && state.currentQuestionIndex === null)) {
       const finish = await fetch(`/api/exam/${encodeURIComponent(attemptId)}/finish`, { method: "POST" });
-      if (!finish.ok) throw new Error("Gagal menyimpan status akhir ujian.");
+      if (!finish.ok) {
+        setExam(state);
+        const result = await finish.json() as { error?: string };
+        throw new Error(result.error ?? "Gagal menyimpan status akhir ujian.");
+      }
       setExam({ ...state, attemptStatus: state.attemptStatus === "EXPIRED" ? "EXPIRED" : "COMPLETED" });
+      return;
     }
+    setExam(state);
   }, [attemptId, updateClocks]);
 
   useEffect(() => {
@@ -155,13 +161,85 @@ export default function ExamPage() {
     } finally { setPending(false); }
   }
 
+  const shouldCheckResult = Boolean(
+    exam && (exam.attemptStatus !== "IN_PROGRESS" || !exam.question),
+  );
+
+  useEffect(() => {
+    if (!shouldCheckResult || resultAvailable) return;
+    let active = true;
+    let timer: number | undefined;
+    let retries = 0;
+
+    const scheduleRetry = () => {
+      if (retries >= 60) {
+        setMessage("Hasil ujian belum tersedia. Muat ulang halaman untuk memeriksa kembali.");
+        return;
+      }
+      retries += 1;
+      timer = window.setTimeout(checkResult, 3000);
+    };
+
+    async function checkResult() {
+      let shouldRetry = false;
+      try {
+        const response = await fetch(`/api/results/${encodeURIComponent(attemptId)}`, {
+          cache: "no-store",
+        });
+        const responseText = await response.text();
+        let result: { error?: string } | null = null;
+        if (responseText) {
+          try {
+            result = JSON.parse(responseText) as { error?: string };
+          } catch {
+            if (response.ok) throw new Error("Server mengirim respons hasil yang tidak valid.");
+          }
+        }
+        if (!active) return;
+        if (response.ok) {
+          if (!result) throw new Error("Server mengirim respons hasil yang kosong.");
+          setResultAvailable(true);
+          setMessage("");
+          return;
+        }
+        const resultIsPending =
+          response.status === 404 && result?.error === "Hasil ujian belum tersedia.";
+        if (resultIsPending) {
+          shouldRetry = true;
+        } else {
+          setMessage(result?.error ?? `Server gagal memeriksa hasil ujian (HTTP ${response.status}).`);
+          shouldRetry = response.status >= 500 || response.status === 408 || response.status === 429;
+        }
+      } catch (error) {
+        if (!active) return;
+        setMessage(error instanceof Error ? error.message : "Gagal memeriksa ketersediaan hasil ujian.");
+        shouldRetry = true;
+      }
+      if (active && shouldRetry) scheduleRetry();
+    }
+
+    void checkResult();
+    return () => {
+      active = false;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [attemptId, resultAvailable, shouldCheckResult]);
+
   if (!exam) return <main className="narrow-wrap"><div className={message ? "status-box status-error" : "panel panel-pad"} role={message ? "alert" : "status"}>{message || "Menyiapkan ujian…"}</div></main>;
   if (exam.attemptStatus !== "IN_PROGRESS" || !exam.question) {
     return <main className="narrow-wrap"><section className="panel panel-pad text-center">
-      <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-50 text-2xl text-emerald-800" aria-hidden="true">✓</div>
-      <h1 className="mt-4 text-2xl font-bold">Ujian selesai</h1><p className="muted mt-2">Status ujian: {exam.attemptStatus === "IN_PROGRESS" ? "PROSES PENILAIAN harap tunggu." : exam.attemptStatus}</p>
-      <p className="mt-4 text-sm leading-6 text-slate-600">Terima kasih telah menyelesaikan asesmen. Hasil dapat dibuka setelah proses penilaian tersedia.</p>
-      <Link href={`/result/${encodeURIComponent(attemptId)}`} className="btn mt-6">Lihat hasil ujian</Link>
+      <div className={`mx-auto grid h-14 w-14 place-items-center rounded-full text-2xl ${resultAvailable ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-700"}`} aria-hidden="true">
+        {resultAvailable ? "✓" : <span className="hourglass-anim">⌛</span>}
+      </div>
+      <h1 className="mt-4 text-2xl font-bold">Ujian selesai</h1>
+      <p className="muted mt-2" role="status">
+        {resultAvailable ? "Hasil ujian sudah tersedia." : "Hasil sedang diproses. Halaman ini akan diperbarui otomatis."}
+      </p>
+      <p className="mt-4 text-sm leading-6 text-slate-600">Terima kasih telah menyelesaikan asesmen. {resultAvailable ? "Anda sekarang dapat membuka hasil ujian." : "Mohon tunggu sampai proses penilaian selesai."}</p>
+      {message && <p className="status-box status-error mt-4" role="alert">{message}</p>}
+      {resultAvailable
+        ? <Link href={`/result/${encodeURIComponent(attemptId)}`} className="btn mt-6">Lihat hasil ujian</Link>
+        : <button type="button" className="btn mt-6" disabled>Lihat hasil ujian</button>}
     </section></main>;
   }
   return <main className="narrow-wrap">

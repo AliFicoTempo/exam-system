@@ -1,6 +1,6 @@
 # Bagian 4 — Desain Laporan Hasil Test dan Template PDF
 
-Dokumen ini menetapkan rancangan visual modern bergaya *editorial executive report*, struktur HTML (`db_pdf_templates.html_template`), stylesheet CSS (`db_pdf_templates.css_template`), panduan gaya bahasa analisis AI (*witty, santai, dewasa 18+ yang tetap sopan & relevan*), serta pratinjau hasil jadi untuk dirender menjadi dokumen PDF berukuran **A4** melalui **Playwright + Chromium** dan dienkripsi menggunakan **qpdf** (password tanggal lahir peserta `ddmmyyyy`).
+Dokumen ini menetapkan rancangan visual modern bergaya *editorial executive report*, struktur HTML (`db_pdf_templates.html_template`), stylesheet CSS (`db_pdf_templates.css_template`), panduan gaya bahasa analisis AI (*witty, santai, dewasa 18+ yang tetap sopan & relevan*), serta pratinjau hasil jadi untuk dirender menjadi dokumen PDF berukuran **A4** melalui **Playwright + Chromium**. PDF laporan tidak diberi password.
 
 ## 1. Arah Estetika & Sistem Visual
 

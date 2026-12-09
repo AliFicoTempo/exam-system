@@ -299,7 +299,7 @@ Jika proses AI gagal (`ai_analysis_status = 'FAILED'`), nilai `final_score` dan 
 
 ## 8. Spesifikasi Placeholder Template PDF (`db_pdf_templates`)
 
-Template HTML (`db_pdf_templates.html_template`) menggunakan placeholder datar `{{nama_variabel}}`. CSS (`db_pdf_templates.css_template`) disuntikkan ke dalam tag `<style>` pada dokumen HTML sebelum dirender oleh **Playwright + Chromium** dan dienkripsi AES-256 dengan **qpdf** memakai password tanggal lahir peserta (`ddmmyyyy`).
+Template HTML (`db_pdf_templates.html_template`) menggunakan placeholder datar `{{nama_variabel}}`. CSS (`db_pdf_templates.css_template`) disuntikkan ke dalam tag `<style>` pada dokumen HTML sebelum dirender menjadi PDF oleh **Playwright + Chromium**. PDF laporan tidak diberi password.
 
 ### 8.1 Daftar Lengkap Placeholder Resmi
 
@@ -379,8 +379,7 @@ Template HTML (`db_pdf_templates.html_template`) menggunakan placeholder datar `
 2. **Analisis AI (Proses Latar Belakang):**
    * Ubah `ai_analysis_status = 'PROCESSING'`.
    * Panggil Gemini SDK (dengan fallback OpenRouter API jika gagal), validasi output JSON, lalu simpan ke `db_results.ai_analysis` (`ai_analysis_status = 'COMPLETED'`).
-3. **Generasi, Enkripsi & Unggah PDF:**
+3. **Generasi & Unggah PDF:**
    * Ambil template berstatus `'PUBLISHED'` dari `db_pdf_templates`.
    * Render HTML/CSS menjadi PDF melalui **Playwright + Chromium**.
-   * Enkripsi file PDF dengan **qpdf** menggunakan password `ddmmyyyy` dari `db_participants.date_of_birth`.
-   * Hitung `SHA-256` file terenkripsi, unggah ke private bucket **Tigris Object Storage**, lalu simpan `pdf_template_id`, `pdf_storage_key`, `pdf_hash`, dan `pdf_generated_at` ke `db_results`.
+   * Hitung `SHA-256` file PDF, unggah ke private bucket **Tigris Object Storage**, lalu simpan `pdf_template_id`, `pdf_storage_key`, `pdf_hash`, dan `pdf_generated_at` ke `db_results`.

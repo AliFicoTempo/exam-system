@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 
 export async function renderHtmlToPdf(html: string): Promise<Buffer> {
   if (!html.trim()) throw new Error("Cannot render an empty report.");
@@ -6,11 +6,25 @@ export async function renderHtmlToPdf(html: string): Promise<Buffer> {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
   try {
-    browser = await chromium.launch({
-      headless: true,
-      ...(executablePath ? { executablePath } : {}),
-      args: ["--no-sandbox", "--disable-dev-shm-usage"],
-    });
+    if (executablePath) {
+      browser = await chromium.launch({
+        headless: true,
+        executablePath,
+        args: ["--no-sandbox", "--disable-dev-shm-usage"],
+      });
+    } else if (process.env.VERCEL === "1") {
+      const serverlessChromium = (await import("@sparticuz/chromium")).default;
+      browser = await chromium.launch({
+        headless: true,
+        executablePath: await serverlessChromium.executablePath(),
+        args: serverlessChromium.args,
+      });
+    } else {
+      browser = await chromium.launch({
+        headless: true,
+        args: ["--no-sandbox", "--disable-dev-shm-usage"],
+      });
+    }
     const page = await browser.newPage({
       viewport: { width: 1240, height: 1754 },
       javaScriptEnabled: false,

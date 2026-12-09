@@ -214,8 +214,7 @@ exam-system/
     │   ├── openrouter/
     │   │   └── client.ts
     │   ├── pdf/
-    │   │   ├── playwright-renderer.ts
-    │   │   └── qpdf-encryptor.ts
+    │   │   └── playwright-renderer.ts
     │   ├── security/
     │   │   ├── password.ts
     │   │   ├── crypto-token.ts
@@ -261,11 +260,10 @@ exam-system/
 | `lib/db/pool.ts` | Menginisialisasi satu instance `pg.Pool` terpusat ke Neon PostgreSQL (SSL aktif, konfigurasi `max`, `idleTimeoutMillis`, `connectionTimeoutMillis`). |
 | `lib/db/transaction.ts` | Menyediakan helper `withTransaction(async (client: PoolClient) => ...)` yang otomatis menjalankan `BEGIN`, `COMMIT`, dan `ROLLBACK` serta melepaskan koneksi kembali ke pool. |
 | `lib/cloudinary/client.ts` | Mengelola unggahan gambar soal/opsi ke Cloudinary dan validasi URL media. |
-| `lib/tigris/client.ts` | Mengunggah file PDF terenkripsi ke private bucket Tigris Object Storage dan membaca stream file saat diunduh. |
+| `lib/tigris/client.ts` | Mengunggah file PDF ke private bucket Tigris Object Storage dan membaca stream file saat diunduh. |
 | `lib/gemini/client.ts` | Klien utama Google Gemini SDK untuk generasi analisis kualitatif terstruktur. |
 | `lib/openrouter/client.ts` | Klien cadangan (*fallback*) OpenRouter API apabila layanan Gemini mengalami gangguan atau *rate limit*. |
 | `lib/pdf/playwright-renderer.ts` | Menjalankan Chromium headless via Playwright untuk merender gabungan HTML + CSS menjadi buffer PDF A4. |
-| `lib/pdf/qpdf-encryptor.ts` | Mengeksekusi binary `qpdf` untuk mengenkripsi file PDF dengan standar **AES-256** menggunakan password tanggal lahir peserta (`ddmmyyyy`). |
 | `lib/security/password.ts` | Hashing dan verifikasi password admin menggunakan **Argon2id**. |
 | `lib/security/crypto-token.ts` | Pembuatan token acak 32-byte untuk link remidi 24 jam, hashing SHA-256 token, dan pembuatan tanda tangan HMAC kode verifikasi PDF. |
 | `lib/security/html-escape.ts` | Fungsi sanitasi string agar tidak terjadi injeksi HTML saat placeholder diisi ke template PDF. |
@@ -309,7 +307,7 @@ Seluruh komunikasi ke PostgreSQL wajib menggunakan **parameterized queries (`$1`
 6. **`pdf-designer/`, `ai-analysis/`, dan `reports/`**:
    * `placeholder.renderer.ts`: Mengganti seluruh placeholder datar `{{...}}` dengan data ter-escape dan memvalidasi tidak ada placeholder tersisa sebelum render.
    * `ai-analyzer.service.ts`: Mengirim seluruh riwayat jawaban (`is_scored = TRUE` maupun `FALSE`) ke Gemini SDK (fallback OpenRouter API) dan memvalidasi hasil JSON.
-   * `report-pipeline.worker.ts`: Orkestrasi asinkron di proses Node.js: Jalankan AI $\rightarrow$ Render HTML/CSS via Playwright $\rightarrow$ Enkripsi AES-256 via `qpdf` (`ddmmyyyy`) $\rightarrow$ Unggah ke Tigris Object Storage $\rightarrow$ Update `db_results`.
+   * `report-pipeline.worker.ts`: Orkestrasi asinkron di proses Node.js: Jalankan AI $\rightarrow$ Render HTML/CSS via Playwright $\rightarrow$ Unggah PDF tanpa password ke Tigris Object Storage $\rightarrow$ Update `db_results`.
 
 ---
 
@@ -330,4 +328,4 @@ Seluruh komunikasi ke PostgreSQL wajib menggunakan **parameterized queries (`$1`
 * **`exam/[attemptId]/`**:
   * Antarmuka ujian *cardboard* tanpa tombol kembali (*no-back*), *timer* ganda (global + per soal dengan *auto-advance*), dan pemantau pelanggaran *best-effort*.
 * **`(participant)/result/[attemptId]/`**:
-  * Halaman hasil akhir dengan grafik **Apache ECharts**, ringkasan analisis AI, dan tombol unduh PDF terenkripsi.
+  * Halaman hasil akhir dengan grafik **Apache ECharts**, ringkasan analisis AI, dan tombol unduh PDF tanpa password.

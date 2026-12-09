@@ -30,7 +30,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     } catch (error) {
       console.error("Admin-triggered report generation failed.", error);
       throw new HttpError(
-        "Pembuatan PDF gagal. Periksa konfigurasi Tigris, Playwright, qpdf, dan log server.",
+        "Pembuatan PDF gagal. Periksa konfigurasi Tigris, Playwright, dan log server.",
         502,
       );
     }
