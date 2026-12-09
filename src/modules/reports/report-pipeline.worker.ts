@@ -282,7 +282,14 @@ async function setAiFailure(resultId: string): Promise<void> {
 
 async function processReport(resultId: string, forceRegeneratePdf = false): Promise<void> {
   const data = await loadReportData(resultId);
-  if (data.report.pdf_storage_key && !forceRegeneratePdf) return;
+  if (
+    data.report.pdf_storage_key &&
+    !forceRegeneratePdf &&
+    data.report.ai_analysis_status === "COMPLETED" &&
+    parseStoredAiAnalysis(data.report.ai_analysis)
+  ) {
+    return;
+  }
   const aiInput: AiAnalysisInput = {
     finalScore: Number(data.report.final_score),
     statusResult: data.report.status_result as "LULUS" | "GAGAL",

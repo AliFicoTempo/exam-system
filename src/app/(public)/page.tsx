@@ -5,7 +5,7 @@ export default function HomePage() {
     <header className="site-header">
       <Link href="/" className="brand-mark"><span className="brand-icon" aria-hidden="true">A</span><span>Asesmen Kompetensi</span></Link>
       <nav className="main-nav" aria-label="Navigasi utama">
-        <a href="#alur">Alur ujian</a><a href="#tentang">Tentang</a><Link href="/admin">Admin</Link>
+        <Link href="/admin">Admin</Link>
       </nav>
     </header>
     <main>

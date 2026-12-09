@@ -11,19 +11,30 @@ export async function generateWithGemini(prompt: BuiltAiPrompt): Promise<AiCompl
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("Gemini is not configured.");
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const models = (process.env.GEMINI_MODELS || process.env.GEMINI_MODEL || "gemini-2.5-flash")
+    .split(",")
+    .map((model) => model.trim())
+    .filter(Boolean);
   const client = new GoogleGenAI({ apiKey });
-  const response = await client.models.generateContent({
-    model,
-    contents: prompt.userPrompt,
-    config: {
-      systemInstruction: prompt.systemInstruction,
-      responseMimeType: "application/json",
-      responseJsonSchema: AI_OUTPUT_JSON_SCHEMA,
-      temperature: 0.4,
-    },
-  });
-  const text = response.text;
-  if (!text?.trim()) throw new Error("Gemini returned an empty response.");
-  return { text, model };
+  let lastError: unknown;
+  for (const model of models) {
+    try {
+      const response = await client.models.generateContent({
+        model,
+        contents: prompt.userPrompt,
+        config: {
+          systemInstruction: prompt.systemInstruction,
+          responseMimeType: "application/json",
+          responseJsonSchema: AI_OUTPUT_JSON_SCHEMA,
+          temperature: 0.4,
+        },
+      });
+      const text = response.text;
+      if (!text?.trim()) throw new Error("Gemini returned an empty response.");
+      return { text, model };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("Gemini model list returned no usable response.");
 }

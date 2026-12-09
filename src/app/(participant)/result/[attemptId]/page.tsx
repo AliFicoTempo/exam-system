@@ -34,7 +34,8 @@ export default function ResultPage() {
         if (!response.ok) throw new Error(body.error ?? "Hasil ujian belum tersedia.");
         if (active) {
           setResult(body);
-          if (!body.pdfAvailable && retries < 15) {
+          const aiNeedsRetry = !["COMPLETED", "READY", "SUCCESS"].includes(body.aiAnalysisStatus?.toUpperCase());
+          if ((!body.pdfAvailable || aiNeedsRetry) && retries < 15) {
             retries += 1;
             timer = window.setTimeout(refreshResult, 4000);
           }

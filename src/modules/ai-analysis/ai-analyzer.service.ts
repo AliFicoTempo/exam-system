@@ -32,7 +32,13 @@ async function validateResponse(
       : await generateWithOpenRouter(prompt);
   let decoded: unknown;
   try {
-    decoded = JSON.parse(completion.text);
+    const text = completion.text.trim();
+    const withoutFence = text
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "");
+    const start = withoutFence.indexOf("{");
+    const end = withoutFence.lastIndexOf("}");
+    decoded = JSON.parse(start >= 0 && end > start ? withoutFence.slice(start, end + 1) : withoutFence);
   } catch {
     throw new Error(`${provider} returned invalid JSON.`);
   }
@@ -64,8 +70,26 @@ export async function analyzeAssessment(
 ): Promise<AiAnalysisResult> {
   const prompt = buildAiPrompt(input);
   const failures: string[] = [];
+  if (process.env.AI_ENABLED?.trim().toLowerCase() === "false") {
+    throw new Error("AI analysis is disabled.");
+  }
+  const configuredPrimary = process.env.AI_PRIMARY_PROVIDER?.trim().toLowerCase();
+  const configuredFallback = process.env.AI_FALLBACK_PROVIDER?.trim().toLowerCase();
+  let providerOrder: AiProvider[];
+  if (configuredPrimary === "openrouter" || configuredPrimary === "gemini") {
+    const primary: AiProvider = configuredPrimary;
+    const fallback: AiProvider =
+      configuredFallback === "openrouter" || configuredFallback === "gemini"
+        ? configuredFallback
+        : primary === "gemini"
+          ? "openrouter"
+          : "gemini";
+    providerOrder = primary === fallback ? [primary] : [primary, fallback];
+  } else {
+    providerOrder = ["gemini", "openrouter"];
+  }
 
-  for (const provider of ["gemini", "openrouter"] as const) {
+  for (const provider of providerOrder) {
     try {
       return provider === "gemini"
         ? await analyzeWithGemini(prompt)

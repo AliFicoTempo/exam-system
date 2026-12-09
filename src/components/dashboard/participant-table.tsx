@@ -21,6 +21,9 @@ export default function ParticipantTable({ attempts }: { attempts: ParticipantAt
     return attempts.filter((item) => [item.full_name, item.nik, item.phone, item.email, item.attempt_id].some((value) => value?.toLocaleLowerCase("id-ID").includes(term)));
   }, [attempts, query]);
   function tone(status: string) { return status === "LULUS" || status === "COMPLETED" ? "green" : status === "GAGAL" || status === "EXPIRED" ? "red" : "amber"; }
+  function attemptStatusLabel(status: string) {
+    return status === "IN_PROGRESS" ? "PROSES PENILAIAN" : status;
+  }
   return <>
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <label className="w-full max-w-md"><span className="field-label">Cari peserta atau percobaan</span><input value={query} onChange={(event) => setQuery(event.target.value)} className="field-control" placeholder="Nama, NIK, email, telepon, atau ID percobaan" /></label>
@@ -31,7 +34,7 @@ export default function ParticipantTable({ attempts }: { attempts: ParticipantAt
       <tbody>{filtered.map((item) => <tr key={item.attempt_id}>
         <td><strong>{item.full_name}</strong><span className="mt-1 block text-xs text-slate-500">{item.email}</span><span className="block text-xs text-slate-500">{item.phone}</span></td>
         <td>#{item.attempt_number}<span className="mt-1 block text-xs text-slate-500">{new Date(item.started_at).toLocaleDateString("id-ID")}</span></td>
-        <td><Badge tone={tone(item.attempt_status)}>{item.attempt_status}</Badge></td>
+        <td><Badge tone={tone(item.attempt_status)}>{attemptStatusLabel(item.attempt_status)}</Badge></td>
         <td>{item.status_result ? <Badge tone={tone(item.status_result)}>{item.status_result}</Badge> : <span className="text-slate-400">—</span>}</td>
         <td>{item.final_score === null ? "—" : Number(item.final_score).toLocaleString("id-ID", { maximumFractionDigits: 2 })}</td>
         <td><div className="flex flex-wrap gap-2"><Link className="btn btn-secondary min-h-9 px-3 py-1 text-xs" href={`/dashboard/participants/${encodeURIComponent(item.attempt_id)}`}>Detail</Link>

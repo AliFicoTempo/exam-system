@@ -15,7 +15,7 @@ export default function ExamCardboard({ question, selectedAnswer, essay, pending
   const hasImageOptions =
     question.answers.length > 0 && question.answers.every((answer) => Boolean(answer.answer_url));
   return <section className="panel panel-pad">
-    <p className="eyebrow">Jawaban Anda</p>
+    <p className="eyebrow">Pertanyaan Anda</p>
     <h1 className="mt-3 whitespace-pre-wrap text-xl font-bold leading-relaxed sm:text-2xl">{question.question_text}</h1>
     {question.question_url && <Image src={question.question_url} alt="Ilustrasi untuk soal" width={1000} height={700} unoptimized className="mt-5 max-h-80 w-auto max-w-full rounded-lg object-contain" />}
     {isEssay ? <label className="mt-6 block">
@@ -44,7 +44,6 @@ export default function ExamCardboard({ question, selectedAnswer, essay, pending
     </fieldset>}
     {message && <p role="alert" className="status-box status-error mt-4">{message}</p>}
     <div className="mt-7 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-xs text-slate-500">Jawaban terkirim tidak dapat diubah. Tombol kembali tidak tersedia.</p>
       <button onClick={onSubmit} disabled={pending || (isEssay ? !essay.trim() : !selectedAnswer)} className="btn min-w-48">
         {pending ? "Menyimpan jawaban…" : "Kunci jawaban & lanjut"}
       </button>

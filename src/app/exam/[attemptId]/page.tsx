@@ -130,19 +130,18 @@ export default function ExamPage() {
   if (exam.attemptStatus !== "IN_PROGRESS" || !exam.question) {
     return <main className="narrow-wrap"><section className="panel panel-pad text-center">
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-50 text-2xl text-emerald-800" aria-hidden="true">✓</div>
-      <h1 className="mt-4 text-2xl font-bold">Ujian selesai</h1><p className="muted mt-2">Status ujian: {exam.attemptStatus}</p>
+      <h1 className="mt-4 text-2xl font-bold">Ujian selesai</h1><p className="muted mt-2">Status ujian: {exam.attemptStatus === "IN_PROGRESS" ? "PROSES PENILAIAN harap tunggu." : exam.attemptStatus}</p>
       <p className="mt-4 text-sm leading-6 text-slate-600">Terima kasih telah menyelesaikan asesmen. Hasil dapat dibuka setelah proses penilaian tersedia.</p>
       <Link href={`/result/${encodeURIComponent(attemptId)}`} className="btn mt-6">Lihat hasil ujian</Link>
     </section></main>;
   }
   return <main className="narrow-wrap">
-    <ViolationGuard attemptId={attemptId} />
+    <ViolationGuard attemptId={attemptId} onViolation={() => { void loadState(); }} />
     <header className="mb-5 flex items-center justify-between gap-3">
       <div className="brand-mark"><span className="brand-icon" aria-hidden="true">A</span><span>Asesmen berlangsung</span></div>
       <span className="badge">Jangan tutup halaman ini</span>
     </header>
     <div className="mb-5 panel panel-pad"><DualTimerBar globalSeconds={globalSeconds ?? 0} questionSeconds={questionSeconds} questionNumber={(exam.currentQuestionIndex ?? 0) + 1} totalQuestions={exam.totalQuestions} /></div>
     <ExamCardboard question={exam.question} selectedAnswer={selectedAnswer} essay={essay} pending={pending} message={message} onSelect={setSelectedAnswer} onEssay={setEssay} onSubmit={submitAnswer} />
-    <p className="mt-4 text-center text-xs text-slate-500">Tidak tersedia navigasi kembali. Jika waktu soal habis, soal akan dilewati secara otomatis.</p>
   </main>;
 }

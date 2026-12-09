@@ -13,7 +13,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const { attemptId } = await context.params;
     const session = requireParticipantSession(request, attemptId);
     const result = await getParticipantResult(attemptId, session.participantId);
-    if (!result.pdfAvailable) {
+    if (!result.pdfAvailable || !["COMPLETED", "READY", "SUCCESS"].includes(result.aiAnalysisStatus?.toUpperCase())) {
       after(async () => {
         try {
           await processReportPipeline(result.resultId);

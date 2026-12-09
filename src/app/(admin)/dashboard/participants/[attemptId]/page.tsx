@@ -54,6 +54,10 @@ type AttemptDetails = {
 
 type DetailsResponse = { attempt: AttemptDetails; result: ResultDetails | null; error?: string };
 
+function attemptStatusLabel(status: string) {
+  return status === "IN_PROGRESS" ? "PROSES PENILAIAN" : status;
+}
+
 export default function ParticipantDetailPage() {
   const { attemptId } = useParams<{ attemptId: string }>();
   const [details, setDetails] = useState<DetailsResponse | null>(null);
@@ -137,14 +141,14 @@ export default function ParticipantDetailPage() {
             ["Percobaan ke", String(attempt.attempt_number)],
             ["Dimulai", new Date(attempt.started_at).toLocaleString("id-ID")],
             ["Selesai", attempt.completed_at ? new Date(attempt.completed_at).toLocaleString("id-ID") : "Belum selesai"],
-            ["Status ujian", attempt.attempt_status],
+            ["Status ujian", attemptStatusLabel(attempt.attempt_status)],
             ["Status hasil", attempt.status_result ?? "Belum tersedia"],
             ["Skor akhir", attempt.final_score === null ? "Belum tersedia" : Number(attempt.final_score).toLocaleString("id-ID")],
             ["Status analisis", attempt.ai_analysis_status ?? "Belum tersedia"],
             ["PDF", attempt.pdf_storage_key?.startsWith("reports/") ? "Tersedia di Tigris" : attempt.pdf_storage_key ? "Perlu dibuat ulang ke Tigris" : "Belum tersedia"],
           ].map(([label, value]) => <div key={label}><dt className="text-xs font-bold uppercase text-slate-500">{label}</dt><dd className="mt-1 break-all font-medium">{value}</dd></div>)}
         </dl>
-        <div className="mt-6 flex flex-wrap items-center gap-2"><Badge>{attempt.attempt_status}</Badge>{attempt.status_result && <Badge tone={attempt.status_result === "LULUS" ? "green" : attempt.status_result === "GAGAL" ? "red" : "neutral"}>{attempt.status_result}</Badge>}</div>
+        <div className="mt-6 flex flex-wrap items-center gap-2"><Badge>{attemptStatusLabel(attempt.attempt_status)}</Badge>{attempt.status_result && <Badge tone={attempt.status_result === "LULUS" ? "green" : attempt.status_result === "GAGAL" ? "red" : "neutral"}>{attempt.status_result}</Badge>}</div>
         {pdfError && <p className="status-box status-error mt-4" role="alert">{pdfError}</p>}
       </section>
 

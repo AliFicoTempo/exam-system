@@ -1,13 +1,10 @@
--- Default five-section PDF report template. Safe to rerun; version 1 is updated in place.
-INSERT INTO db_pdf_templates (version_number, template_name, html_template, css_template, template_status, published_at)
-VALUES (1, 'Assessment Report - Five Sections v3', $html$
-<!DOCTYPE html>
+insert into "db_pdf_templates" ("template_id", "version_number", "template_name", "html_template", "css_template", "template_status", "created_by", "created_at", "published_at") overriding system value values (2, 1, 'Assessment Report', '<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Laporan Asesmen - {{nama_lengkap}}</title>
-  <style>{{CSS_TEMPLATE}}</style>
+  <link rel="stylesheet" href="report-template.css" />
 </head>
 <body>
   <!-- BAGIAN 1: IDENTITAS PESERTA (HANYA DITAMPILKAN SEKALI) -->
@@ -139,9 +136,7 @@ VALUES (1, 'Assessment Report - Five Sections v3', $html$
   </main>
 </body>
 </html>
-
-$html$, $css$
-@page { size: A4 portrait; margin: 12mm 11mm 13mm; }
+', '@page { size: A4 portrait; margin: 12mm 11mm 13mm; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 html, body { margin: 0; padding: 0; color: #172033; background: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.42; }
 body { overflow-wrap: anywhere; }
@@ -221,11 +216,4 @@ body { overflow-wrap: anywhere; }
 .ai-summary-card,.ai-list-card,.narrative-card { padding: 11px 12px; border: 1px solid #dce4ed; border-radius: 7px; break-inside: avoid; }.ai-summary-card { background: #f4f7fa; }.ai-summary-card h3,.ai-list-card h3 { margin: 0 0 6px; color: #1e3b58; font-size: 9pt; }.ai-summary-card p,.narrative-card p { margin: 0; color: #43546a; font-size: 8pt; white-space: pre-wrap; }.ai-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }.ai-list-card ul { margin: 0; padding-left: 16px; color: #43546a; font-size: 7.7pt; }.ai-list-card li + li { margin-top: 4px; }.strengths { background: #f1f8f4; border-color: #c8e2d2; }.cautions { background: #fff7f1; border-color: #ecd4c2; }.narrative-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 9px; }.narrative-card > span { display: block; margin-bottom: 4px; color: #8b6729; font-size: 6.5pt; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }.narrative-card h3 { margin: 0 0 5px; color: #1d344b; font-size: 9pt; }.strength-card { border-left: 4px solid #43846e; }.weakness-card { border-left: 4px solid #b27c36; }.development-card { border-left: 4px solid #5075a2; }.ai-method-note { margin: 8px 0 0; color: #718096; font-size: 6.8pt; font-style: italic; }
 .verification-card { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; padding: 12px; border: 1px solid #dce4ed; border-radius: 7px; background: #f8fafc; break-inside: avoid; }.verification-code { display: block; margin: 4px 0; color: #183b5b; font-family: Consolas, monospace; font-size: 17pt; letter-spacing: .08em; }.verification-url { margin: 4px 0 0; color: #526174; font-size: 7pt; }.verification-meta { display: grid; grid-template-columns: 1fr; gap: 2px; align-content: center; }.verification-meta span { margin-top: 4px; color: #718096; font-size: 6.5pt; text-transform: uppercase; }.verification-meta strong { color: #334155; font-size: 7.2pt; }.disclaimer { margin-top: 11px; padding: 11px 13px; border: 1px solid #e8b2ae; border-left: 4px solid #bd4540; border-radius: 6px; background: #fff6f5; break-inside: avoid; }.disclaimer h3 { margin: 0 0 5px; color: #9d302b; font-size: 8.5pt; }.disclaimer p { margin: 0; color: #6f3431; font-size: 7.5pt; text-align: justify; }.document-footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 6px; border-top: 1px solid #dce4ed; color: #718096; font-size: 6.5pt; }
 @media print { .page-break-before { break-before: page; page-break-before: always; } .question-card,.identity-card,.result-panel,.score-summary,.ai-summary-card,.ai-list-card,.narrative-card,.verification-card,.disclaimer { break-inside: avoid; page-break-inside: avoid; } }
-
-$css$, 'PUBLISHED', NOW())
-ON CONFLICT (version_number) DO UPDATE
-SET template_name = EXCLUDED.template_name,
-    html_template = EXCLUDED.html_template,
-    css_template = EXCLUDED.css_template,
-    template_status = 'PUBLISHED',
-    published_at = NOW();
+', 'PUBLISHED', 'e93e4df0-9e46-478d-ab29-db093f603a8e', '2026-12-05 16:32:23.085311+00', '2026-12-05 22:30:00+00');
