@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import ExamCardboard from "@/components/exams/exam-cardboard";
 import DualTimerBar from "@/components/exams/dual-timer-bar";
 import { ViolationGuard } from "@/components/exams/violation-guard";
+import { playUiSound } from "@/lib/ui-sounds";
 
 type Question = {
   question_id: string; type_id: string; question_text: string; question_url: string | null;
@@ -29,6 +30,16 @@ export default function ExamPage() {
   const skipLock = useRef("");
   const globalExpiryLock = useRef(false);
   const serverOffsetMs = useRef(0);
+  const previousQuestionId = useRef<string | null>(null);
+
+  useEffect(() => {
+    const questionId = exam?.question?.question_id;
+    if (!questionId) return;
+    if (previousQuestionId.current !== null && previousQuestionId.current !== questionId) {
+      playUiSound("panel_expand");
+    }
+    previousQuestionId.current = questionId;
+  }, [exam?.question?.question_id]);
 
   const serverNow = useCallback(() => Date.now() + serverOffsetMs.current, []);
   const updateClocks = useCallback((state: ExamState) => {
@@ -120,6 +131,7 @@ export default function ExamPage() {
       });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error ?? "Jawaban tidak tersimpan.");
+      playUiSound("success_blip");
       await loadState();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Jawaban tidak tersimpan.");

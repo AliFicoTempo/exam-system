@@ -25,6 +25,7 @@
     "dotenv": "latest",
     "echarts": "latest",
     "echarts-for-react": "latest",
+    "howler": "^2.2.4",
     "next": "latest",
     "pg": "latest",
     "playwright": "latest",
@@ -33,6 +34,7 @@
     "zod": "latest"
   },
   "devDependencies": {
+    "@types/howler": "^2.2.13",
     "@types/node": "latest",
     "@types/pg": "latest",
     "@types/react": "latest",

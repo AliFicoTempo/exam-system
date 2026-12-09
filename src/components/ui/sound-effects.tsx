@@ -1,13 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Howl } from "howler";
+import { UI_SOUND_EVENT, type UiSound } from "@/lib/ui-sounds";
 
 const STORAGE_KEY = "exam-ui-sounds";
+const SOUND_ASSETS: Record<UiSound, string> = {
+  button_hard: "/sounds/button_hard.mp3",
+  panel_expand: "/sounds/panel_expand.mp3",
+  success_blip: "/sounds/success_blip.mp3",
+  toggle: "/sounds/toggle.mp3",
+};
 
 export default function SoundEffects() {
   const [enabled, setEnabled] = useState(true);
   const enabledRef = useRef(true);
-  const contextRef = useRef<AudioContext | null>(null);
+  const soundsRef = useRef<Record<UiSound, Howl> | null>(null);
 
   useEffect(() => {
     let saved: string | null = null;
@@ -15,40 +23,45 @@ export default function SoundEffects() {
     const initial = saved !== "off";
     setEnabled(initial);
     enabledRef.current = initial;
+    soundsRef.current = {
+      button_hard: new Howl({ src: [SOUND_ASSETS.button_hard], volume: 0.45, preload: true }),
+      panel_expand: new Howl({ src: [SOUND_ASSETS.panel_expand], volume: 0.45, preload: true }),
+      success_blip: new Howl({ src: [SOUND_ASSETS.success_blip], volume: 0.45, preload: true }),
+      toggle: new Howl({ src: [SOUND_ASSETS.toggle], volume: 0.45, preload: true }),
+    };
+
+    function play(sound: UiSound) {
+      if (!enabledRef.current) return;
+      soundsRef.current?.[sound].play();
+    }
+
+    function onSoundRequest(event: Event) {
+      const sound = (event as CustomEvent<UiSound>).detail;
+      if (Object.hasOwn(SOUND_ASSETS, sound)) play(sound);
+    }
 
     function playClick(event: PointerEvent) {
       if (event.button !== 0) return;
       const target = event.target;
-      if (!(target instanceof Element) || !target.closest("button, a, input[type='radio'], input[type='checkbox'], [role='button']")) return;
-      if (!enabledRef.current || target.closest("[data-sound-toggle]")) return;
-      try {
-        const AudioContextClass = window.AudioContext;
-        if (!AudioContextClass) return;
-        const context = contextRef.current ?? new AudioContextClass();
-        contextRef.current = context;
-        if (context.state === "suspended") void context.resume();
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        const now = context.currentTime;
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(690, now);
-        oscillator.frequency.exponentialRampToValueAtTime(520, now + 0.035);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.022, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(now);
-        oscillator.stop(now + 0.06);
-      } catch {
-        // Sound is decorative; interaction should keep working if audio is unavailable.
+      if (!(target instanceof Element) || target.closest("[data-sound-toggle]")) return;
+      const soundTarget = target.closest<HTMLElement>("[data-sound-effect]");
+      const requestedSound = soundTarget?.dataset.soundEffect;
+      if (requestedSound === "toggle" || requestedSound === "button_hard") {
+        play(requestedSound);
+        return;
+      }
+      if (target.closest("button, input[type='radio'], [role='button'], .answer-option")) {
+        play("button_hard");
       }
     }
+
+    window.addEventListener(UI_SOUND_EVENT, onSoundRequest);
     document.addEventListener("pointerdown", playClick, { capture: true });
     return () => {
+      window.removeEventListener(UI_SOUND_EVENT, onSoundRequest);
       document.removeEventListener("pointerdown", playClick, { capture: true });
-      void contextRef.current?.close();
-      contextRef.current = null;
+      Object.values(soundsRef.current ?? {}).forEach((sound) => sound.unload());
+      soundsRef.current = null;
     };
   }, []);
 

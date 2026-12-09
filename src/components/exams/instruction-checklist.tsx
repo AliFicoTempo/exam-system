@@ -40,7 +40,7 @@ export default function InstructionChecklist() {
     <h2 className="text-xl font-bold">Pernyataan persetujuan</h2>
     <p className="muted mt-2 text-sm">Centang setiap pernyataan untuk memastikan Anda siap mengikuti ujian.</p>
     <div className="mt-5 space-y-3">
-      {instructions.map((item, index) => <label key={item} className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-4 hover:bg-slate-50">
+      {instructions.map((item, index) => <label key={item} data-sound-effect="toggle" className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-4 hover:bg-slate-50">
         <input type="checkbox" checked={accepted[index]} onChange={(event) => setAccepted((current) => current.map((value, i) => i === index ? event.target.checked : value))} className="mt-1 h-4 w-4 accent-emerald-800" />
         <span className="text-sm leading-6">{item}</span>
       </label>)}
