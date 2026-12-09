@@ -24,6 +24,7 @@ export default function ResultPage() {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [retrying, setRetrying] = useState(false);
   const completedSoundPlayed = useRef(false);
   useEffect(() => {
     let active = true;
@@ -66,13 +67,44 @@ export default function ResultPage() {
     void refreshResult();
     return () => { active = false; if (timer !== undefined) window.clearTimeout(timer); };
   }, [attemptId]);
+
+  async function retryFinalization() {
+    setRetrying(true);
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/exam/${encodeURIComponent(attemptId)}/finish`, {
+        method: "POST",
+      });
+      const responseText = await response.text();
+      let body: { error?: string; resultId?: string } | null = null;
+      if (responseText) {
+        try {
+          body = JSON.parse(responseText) as { error?: string; resultId?: string };
+        } catch {
+          if (response.ok) throw new Error("Server mengirim respons penyelesaian yang tidak valid.");
+        }
+      }
+      if (!response.ok) {
+        throw new Error(body?.error ?? `Gagal memproses ujian (HTTP ${response.status}).`);
+      }
+      if (!body?.resultId) throw new Error("Proses penilaian belum menghasilkan data.");
+      window.location.reload();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Gagal memproses ulang ujian.");
+    } finally {
+      setLoading(false);
+      setRetrying(false);
+    }
+  }
+
   return <main className="page-wrap">
     <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div><Link href="/" className="text-sm font-semibold text-emerald-800 hover:underline">← Beranda</Link><p className="eyebrow mt-6">Hasil asesmen</p><h1 className="page-title">Laporan hasil ujian</h1><p className="page-lead">Ringkasan ini bersumber dari hasil resmi yang tersimpan untuk percobaan Anda.</p></div>
       {result?.pdfAvailable && <a className="btn" href={`/api/results/${encodeURIComponent(attemptId)}/download-pdf`} download>↓ Unduh laporan PDF</a>}
     </header>
     {loading && <div className="panel panel-pad" role="status">Memuat hasil resmi…</div>}
-    {error && <div className="status-box status-error" role="alert"><strong>Hasil belum dapat ditampilkan.</strong><p className="mt-1">{error}</p><p className="mt-1 text-sm">Pastikan Anda membuka tautan hasil dengan sesi peserta yang sama saat mengikuti ujian. Jika hasil masih diproses, coba kembali nanti.</p><button className="btn btn-secondary mt-4" onClick={() => window.location.reload()}>Coba lagi</button></div>}
+    {error && <div className="status-box status-error" role="alert"><strong>Hasil belum dapat ditampilkan.</strong><p className="mt-1">{error}</p><p className="mt-1 text-sm">Pastikan Anda membuka tautan hasil dengan sesi peserta yang sama saat mengikuti ujian. Tombol ini akan mencoba kembali menyimpan hasil penilaian.</p><button type="button" className="btn btn-secondary mt-4" onClick={retryFinalization} disabled={retrying}>{retrying ? "Memproses..." : "Coba lagi"}</button></div>}
     {result && <>
       <ResultSummaryCard name={result.participant.fullName} attemptNumber={result.attemptNumber} completedAt={result.completedAt} finalScore={result.finalScore} statusResult={result.statusResult} />
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
