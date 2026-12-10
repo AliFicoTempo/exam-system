@@ -30,6 +30,7 @@ export default function ResultPage() {
     let active = true;
     let timer: number | undefined;
     let retries = 0;
+    const maxNotReadyRetries = 20;
     async function refreshResult() {
       try {
         const response = await fetch(`/api/results/${encodeURIComponent(attemptId)}`, { cache: "no-store" });
@@ -43,11 +44,20 @@ export default function ResultPage() {
           }
         }
         if (!response.ok) {
+          if (response.status === 404 && retries < maxNotReadyRetries) {
+            retries += 1;
+            if (active) {
+              setError("Hasil sedang disimpan. Sistem akan memeriksa kembali secara otomatis.");
+              timer = window.setTimeout(refreshResult, 3000);
+            }
+            return;
+          }
           throw new Error(body?.error ?? `Server gagal memuat hasil ujian (HTTP ${response.status}).`);
         }
         if (!body) throw new Error("Server mengirim respons hasil yang kosong.");
         if (active) {
           setResult(body);
+          setError("");
           if (body.finalScore !== null && body.statusResult && !completedSoundPlayed.current) {
             completedSoundPlayed.current = true;
             playUiSound("completed");
@@ -104,7 +114,7 @@ export default function ResultPage() {
       {result?.pdfAvailable && <a className="btn" href={`/api/results/${encodeURIComponent(attemptId)}/download-pdf`} download>↓ Unduh laporan PDF</a>}
     </header>
     {loading && <div className="panel panel-pad" role="status">Memuat hasil resmi…</div>}
-    {error && <div className="status-box status-error" role="alert"><strong>Hasil belum dapat ditampilkan.</strong><p className="mt-1">{error}</p><p className="mt-1 text-sm">Pastikan Anda membuka tautan hasil dengan sesi peserta yang sama saat mengikuti ujian. Tombol ini akan mencoba kembali menyimpan hasil penilaian.</p><button type="button" className="btn btn-secondary mt-4" onClick={retryFinalization} disabled={retrying}>{retrying ? "Memproses..." : "Coba lagi"}</button></div>}
+    {error && <div className="status-box status-error" role="alert"><strong>Hasil belum dapat ditampilkan.</strong><p className="mt-1">{error}</p><p className="mt-1 text-sm">Pastikan Anda membuka tautan hasil dengan sesi peserta yang sama saat mengikuti ujian. Jika penyimpanan belum selesai, sistem akan memeriksa ulang otomatis. Anda juga dapat meminta pemeriksaan ulang.</p><button type="button" className="btn btn-secondary mt-4" onClick={retryFinalization} disabled={retrying}>{retrying ? "Memeriksa..." : "Coba lagi"}</button></div>}
     {result && <>
       <ResultSummaryCard name={result.participant.fullName} attemptNumber={result.attemptNumber} completedAt={result.completedAt} finalScore={result.finalScore} statusResult={result.statusResult} />
       <div className="mt-5 grid gap-5 lg:grid-cols-2">

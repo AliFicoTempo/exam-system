@@ -6,7 +6,7 @@ Dokumen ini menetapkan arsitektur folder, subfolder, dan tanggung jawab setiap f
 
 ```text
 exam-system/
-├── .env.example
+├── .env
 ├── .gitignore
 ├── next.config.ts
 ├── package.json

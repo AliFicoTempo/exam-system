@@ -1,5 +1,6 @@
 import { pool } from "@/lib/db/pool";
 import { HttpError } from "@/lib/http";
+import { privatePdfExists } from "@/lib/tigris/client";
 
 interface ResultRow {
   result_id: string;
@@ -61,6 +62,7 @@ export async function getParticipantResult(
     ),
   ]);
   const profile = disc.rows[0];
+  const pdfAvailable = await privatePdfExists(row.pdf_storage_key);
 
   return {
     resultId: row.result_id,
@@ -74,7 +76,7 @@ export async function getParticipantResult(
     statusResult: row.status_result,
     aiAnalysis: row.ai_analysis,
     aiAnalysisStatus: row.ai_analysis_status,
-    pdfAvailable: row.pdf_storage_key?.startsWith("reports/") === true,
+    pdfAvailable,
     categories: categories.rows.map((item) => ({
       categoryId: item.category_id,
       name: item.category_name,
@@ -133,6 +135,7 @@ export async function getAdminAttemptDetails(attemptId: string) {
     attempt.result_id && attempt.scoring_status === "COMPLETED"
       ? await getParticipantResult(attemptId, attempt.participant_id)
       : null;
+  const pdfAvailable = await privatePdfExists(attempt.pdf_storage_key);
 
-  return { attempt, result };
+  return { attempt: { ...attempt, pdf_available: pdfAvailable }, result };
 }

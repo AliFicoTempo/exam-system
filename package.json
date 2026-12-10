@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=24.0.0 <25"
   },
   "scripts": {
     "dev": "next dev",
@@ -16,38 +16,38 @@
     "create-admin": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1185.0",
-    "@google/genai": "latest",
-    "@neon/config": "^1.14.8",
-    "@neon/env": "^2.1.11",
+    "@aws-sdk/client-s3": "3.1187.0",
+    "@google/genai": "3.7.0",
+    "@neon/config": "1.14.17",
+    "@neon/env": "2.1.20",
     "@sparticuz/chromium": "158.0.1",
-    "argon2": "^0.45.2",
-    "cloudinary": "latest",
-    "dotenv": "latest",
-    "echarts": "latest",
-    "echarts-for-react": "latest",
-    "howler": "^2.2.4",
-    "next": "latest",
-    "pg": "latest",
+    "argon2": "0.45.2",
+    "cloudinary": "2.11.0",
+    "dotenv": "18.0.10",
+    "echarts": "6.1.0",
+    "echarts-for-react": "3.1.0",
+    "howler": "2.2.4",
+    "next": "16.5.1",
+    "pg": "8.23.1",
     "playwright-core": "1.65.0",
-    "react": "latest",
-    "react-dom": "latest",
-    "zod": "latest"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/howler": "^2.2.13",
-    "@types/node": "latest",
-    "@types/pg": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "autoprefixer": "latest",
-    "eslint": "latest",
-    "eslint-config-next": "latest",
+    "@types/howler": "2.2.13",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "10.7.1",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.1",
     "playwright": "1.65.0",
-    "postcss": "latest",
+    "postcss": "8.5.34",
     "tailwindcss": "3.4.17",
-    "tsx": "latest",
-    "typescript": "^5.9.3"
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
   },
   "allowScripts": {
     "argon2@0.45.2": true,

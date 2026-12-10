@@ -1,8 +1,0 @@
-{
-	"mcpServers": {
-		"exam-db": {
-			"url": "https://mcp.neon.tech/mcp?projectId=square-poetry-84891073&secrets=none",
-			"type": "http"
-		}
-	}
-}

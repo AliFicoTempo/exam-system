@@ -14,23 +14,26 @@ export default function RegistrationForm({ initialValues = {} }: { initialValues
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [latestPdfUrl, setLatestPdfUrl] = useState("");
   const [pending, setPending] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
     setMessage("");
     setWhatsappUrl("");
+    setLatestPdfUrl("");
     const data = Object.fromEntries(new FormData(event.currentTarget).entries());
     data.phone = `62${data.phone}`;
     try {
       const response = await fetch("/api/public/validate-registration", {
         method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data),
       });
-      const result = await response.json() as { valid?: boolean; message?: string; whatsappUrl?: string; error?: string };
+      const result = await response.json() as { valid?: boolean; message?: string; whatsappUrl?: string; latestPdfUrl?: string; error?: string };
       if (!response.ok && response.status !== 409) throw new Error(result.error ?? "Data pendaftaran tidak valid.");
       if (!result.valid) {
         setMessage(result.message ?? result.error ?? "Data telah terdaftar.");
         setWhatsappUrl(result.whatsappUrl ?? "");
+        setLatestPdfUrl(result.latestPdfUrl ?? "");
         return;
       }
       sessionStorage.setItem("exam-registration", JSON.stringify(data));
@@ -55,7 +58,7 @@ export default function RegistrationForm({ initialValues = {} }: { initialValues
     </div>
     <Input label="Email aktif" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={initialValues.email} />
     <div className="sm:col-span-2"><Textarea label="Alamat lengkap" name="full_address" autoComplete="street-address" rows={3} required minLength={4} defaultValue={initialValues.full_address} /></div>
-    {message && <div className="sm:col-span-2"><DuplicateWarningCard message={message} whatsappUrl={whatsappUrl} /></div>}
+    {message && <div className="sm:col-span-2"><DuplicateWarningCard message={message} whatsappUrl={whatsappUrl} latestPdfUrl={latestPdfUrl} /></div>}
     <button className="btn sm:col-span-2" disabled={pending}>{pending ? "Memverifikasi data…" : "Verifikasi & lanjutkan"}</button>
     <p className="sm:col-span-2 text-center text-xs text-slate-500">Dengan melanjutkan, Anda menyatakan data yang diberikan benar.</p>
   </form>;

@@ -11,7 +11,7 @@ Skema sengaja tidak membuat schema `neon_auth`, role PostgreSQL bawaan, atau rol
 1. Gunakan Node.js 24.x (sesuai `engines` di `package.json`).
 2. Buat database Neon PostgreSQL baru.
 3. Jalankan seluruh isi `database-schema.sql` satu kali pada database kosong.
-4. Salin `.env.example` menjadi `.env.local`, lalu isi kredensial PostgreSQL, Cloudinary, Tigris, Gemini/OpenRouter, dan secret aplikasi.
+4. Isi file `.env` yang berada di root project dengan kredensial PostgreSQL, Cloudinary, Tigris, Gemini/OpenRouter, dan secret aplikasi. Aplikasi menggunakan `.env` secara langsung; tidak diperlukan `.env.example` atau `.env.local.
 5. `npm ci`
 6. `npm run seed` untuk data area, kategori/subkategori, dan template PDF bawaan.
 7. `npm run create-admin` untuk membuat akun admin pertama.
@@ -21,7 +21,7 @@ Skema sengaja tidak membuat schema `neon_auth`, role PostgreSQL bawaan, atau rol
 
 ## Konfigurasi Tigris Object Storage
 
-PDF laporan disimpan pada bucket Tigris yang **private**. Buat bucket dan access key di dashboard Tigris, lalu isi variabel berikut pada `.env.local`:
+PDF laporan disimpan pada bucket Tigris yang **private**. Buat bucket dan access key di dashboard Tigris, lalu isi variabel berikut pada `.env`:
 
 ```env
 TIGRIS_ENDPOINT=https://t3.storage.dev
@@ -33,7 +33,7 @@ TIGRIS_SECRET_ACCESS_KEY=tsec_...
 
 Jangan mengaktifkan akses publik pada bucket PDF dan jangan mengirim access key ke browser. Upload, download, dan penghapusan object dilakukan oleh backend melalui `@aws-sdk/client-s3`. Kolom `db_results.pdf_storage_key` menyimpan object key Tigris, bukan URL publik.
 
-PDF lama yang `pdf_storage_key`-nya masih berupa Google Drive file ID perlu dibuat ulang dari dashboard admin setelah konfigurasi Tigris aktif. Database tidak memerlukan migration untuk perpindahan ini.
+Jika `pdf_storage_key` lama bukan object key Tigris atau object yang dirujuk sudah tidak ada, halaman detail percobaan admin akan menampilkan tombol **Buat PDF**. Tombol tersebut disembunyikan selama file PDF masih tersedia di Tigris. Pembuatan PDF tidak menggunakan password atau enkripsi dokumen. Database tidak memerlukan migration.
 
 ## Aturan domain yang ditangani
 

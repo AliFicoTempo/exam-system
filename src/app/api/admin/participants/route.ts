@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/db/pool";
 import { errorResponse } from "@/lib/http";
 import { requireAdminSession } from "@/lib/security/admin-session";
+import { privatePdfExists } from "@/lib/tigris/client";
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,8 +18,12 @@ export async function GET(request: NextRequest) {
        LEFT JOIN db_results r ON r.attempt_id = pt.attempt_id
        ORDER BY pt.started_at DESC`,
     );
+    const attempts = await Promise.all(result.rows.map(async (attempt) => ({
+      ...attempt,
+      pdf_available: await privatePdfExists(attempt.pdf_storage_key),
+    })));
     return NextResponse.json(
-      { attempts: result.rows },
+      { attempts },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {

@@ -1,6 +1,7 @@
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -65,7 +66,7 @@ function sanitizeFileName(fileName: string): string {
 }
 
 /**
- * Upload an encrypted PDF to a private Tigris bucket.
+ * Upload a PDF without document-level password protection to a private Tigris bucket.
  * The returned key is stored in db_results.pdf_storage_key.
  */
 export async function uploadPrivatePdf(
@@ -94,6 +95,29 @@ export async function uploadPrivatePdf(
   );
 
   return { storageKey };
+}
+
+
+/** Check whether a report object actually exists in Tigris. */
+export async function privatePdfExists(storageKey: string | null | undefined): Promise<boolean> {
+  if (!storageKey?.trim() || !storageKey.startsWith("reports/")) return false;
+  const config = getTigrisConfig();
+  try {
+    await getTigrisClient().send(
+      new HeadObjectCommand({ Bucket: config.bucket, Key: storageKey }),
+    );
+    return true;
+  } catch (error) {
+    const candidate = error as { name?: string; $metadata?: { httpStatusCode?: number } };
+    if (
+      candidate.name === "NotFound" ||
+      candidate.name === "NoSuchKey" ||
+      candidate.$metadata?.httpStatusCode === 404
+    ) {
+      return false;
+    }
+    throw error;
+  }
 }
 
 /**

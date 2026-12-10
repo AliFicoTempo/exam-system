@@ -3,6 +3,7 @@ import { pool } from "@/lib/db/pool";
 import { errorResponse, HttpError } from "@/lib/http";
 import { requireAdminSession } from "@/lib/security/admin-session";
 import { processReportPipeline } from "@/modules/reports/report-pipeline.worker";
+import { privatePdfExists } from "@/lib/tigris/client";
 
 interface RouteContext {
   params: Promise<{ attemptId: string }>;
@@ -26,7 +27,10 @@ export async function POST(request: NextRequest, context: RouteContext) {
     if (!row) throw new HttpError("Hasil ujian yang sudah selesai tidak ditemukan.", 404);
 
     try {
-      await processReportPipeline(row.result_id, { forceRegeneratePdf: true });
+      if (await privatePdfExists(row.pdf_storage_key)) {
+        return NextResponse.json({ pdfAvailable: true, alreadyExists: true });
+      }
+      await processReportPipeline(row.result_id);
     } catch (error) {
       console.error("Admin-triggered report generation failed.", error);
       throw new HttpError(
@@ -39,19 +43,12 @@ export async function POST(request: NextRequest, context: RouteContext) {
       "SELECT pdf_storage_key FROM db_results WHERE result_id = $1",
       [row.result_id],
     );
-    if (!generated.rows[0]?.pdf_storage_key) {
+    if (!(await privatePdfExists(generated.rows[0]?.pdf_storage_key))) {
       throw new HttpError(
         "PDF belum berhasil dibuat. Periksa konfigurasi Tigris dan log server, lalu coba lagi.",
         502,
       );
     }
-    if (generated.rows[0].pdf_storage_key === row.pdf_storage_key) {
-      throw new HttpError(
-        "PDF belum berhasil diperbarui. Periksa apakah proses pembuatan lain masih berjalan, lalu coba lagi.",
-        409,
-      );
-    }
-
     return NextResponse.json({ pdfAvailable: true });
   } catch (error) {
     return errorResponse(error);

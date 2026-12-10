@@ -1,5 +1,5 @@
 import { pool } from "@/lib/db/pool";
-import { deletePrivatePdf } from "@/lib/tigris/client";
+import { deletePrivatePdf, privatePdfExists } from "@/lib/tigris/client";
 import { escapeHtml } from "@/lib/security/html-escape";
 import { signVerificationCode } from "@/lib/security/crypto-token";
 import { aiOutputSchema, type AiOutput } from "@/lib/validators/ai-output.schema";
@@ -277,11 +277,11 @@ async function setAiFailure(resultId: string): Promise<void> {
   );
 }
 
-async function processReport(resultId: string, forceRegeneratePdf = false): Promise<void> {
+async function processReport(resultId: string): Promise<void> {
   const data = await loadReportData(resultId);
+  const existingPdfAvailable = await privatePdfExists(data.report.pdf_storage_key);
   if (
-    data.report.pdf_storage_key &&
-    !forceRegeneratePdf &&
+    existingPdfAvailable &&
     data.report.ai_analysis_status === "COMPLETED" &&
     parseStoredAiAnalysis(data.report.ai_analysis)
   ) {
@@ -391,58 +391,46 @@ async function processReport(resultId: string, forceRegeneratePdf = false): Prom
       data.answerRows,
     ),
   });
-  const { generateAndUploadReportPdf } = await import("./pdf-generator.service");
-  const { storageKey, pdfHash } = await generateAndUploadReportPdf({
-    html,
-    fileName: `assessment-${data.report.participant_id}-${data.report.attempt_number}.pdf`,
-  });
+  // An existing Tigris PDF is immutable from the participant/admin UI.
+  // Rebuild only when its object is absent (including stale DB keys).
+  if (!existingPdfAvailable) {
+    const { generateAndUploadReportPdf } = await import("./pdf-generator.service");
+    const { storageKey, pdfHash } = await generateAndUploadReportPdf({
+      html,
+      fileName: `assessment-${data.report.participant_id}-${data.report.attempt_number}.pdf`,
+    });
 
-  let savedRowCount: number | null = null;
-  try {
-    const saved = await pool.query(
-      `UPDATE db_results
-       SET pdf_template_id = $2, pdf_storage_key = $3, pdf_hash = $4,
-           pdf_generated_at = NOW()
-       WHERE result_id = $1 AND scoring_status = 'COMPLETED'
-       RETURNING result_id`,
-      [resultId, template.templateId, storageKey, pdfHash],
-    );
-    savedRowCount = saved.rowCount;
-  } catch (error) {
-    // The upload is not useful if its object key could not be saved in Neon.
+    let savedRowCount: number | null = null;
     try {
-      await deletePrivatePdf(storageKey);
-    } catch (cleanupError) {
-      console.error("Could not delete an uncommitted Tigris PDF object.", cleanupError);
-    }
-    throw error;
-  }
-
-  if (savedRowCount !== 1) {
-    // Do not leave an unreferenced object if the result changed during generation.
-    try {
-      await deletePrivatePdf(storageKey);
+      const saved = await pool.query(
+        `UPDATE db_results
+         SET pdf_template_id = $2, pdf_storage_key = $3, pdf_hash = $4,
+             pdf_generated_at = NOW()
+         WHERE result_id = $1 AND scoring_status = 'COMPLETED'
+         RETURNING result_id`,
+        [resultId, template.templateId, storageKey, pdfHash],
+      );
+      savedRowCount = saved.rowCount;
     } catch (error) {
-      console.error("Could not delete an uncommitted Tigris PDF object.", error);
+      try { await deletePrivatePdf(storageKey); }
+      catch (cleanupError) { console.error("Could not delete an uncommitted Tigris PDF object.", cleanupError); }
+      throw error;
     }
-    throw new Error("The generated PDF could not be attached to the completed result.");
-  }
 
-  // Keep the previous Tigris object only until the replacement is committed.
-  // Legacy storage identifiers are intentionally not sent to Tigris for deletion.
-  if (data.report.pdf_storage_key && data.report.pdf_storage_key !== storageKey) {
-    try {
-      await deletePrivatePdf(data.report.pdf_storage_key);
-    } catch (error) {
-      console.error("Could not delete the previous Tigris PDF object.", error);
+    if (savedRowCount !== 1) {
+      try { await deletePrivatePdf(storageKey); }
+      catch (error) { console.error("Could not delete an uncommitted Tigris PDF object.", error); }
+      throw new Error("The generated PDF could not be attached to the completed result.");
+    }
+
+    if (data.report.pdf_storage_key && data.report.pdf_storage_key !== storageKey) {
+      try { await deletePrivatePdf(data.report.pdf_storage_key); }
+      catch (error) { console.error("Could not delete the previous Tigris PDF object.", error); }
     }
   }
 }
 
-export async function processReportPipeline(
-  resultId: string,
-  options: { forceRegeneratePdf?: boolean } = {},
-): Promise<void> {
+export async function processReportPipeline(resultId: string): Promise<void> {
   if (!resultId.trim()) throw new Error("A result ID is required.");
   const lockClient = await pool.connect();
   let locked = false;
@@ -453,7 +441,7 @@ export async function processReportPipeline(
     );
     locked = lockResult.rows[0]?.locked === true;
     if (!locked) return;
-    await processReport(resultId, options.forceRegeneratePdf);
+    await processReport(resultId);
   } finally {
     if (locked) {
       try {

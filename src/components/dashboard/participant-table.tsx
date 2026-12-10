@@ -10,7 +10,7 @@ export type ParticipantAttempt = {
   attempt_id: string; attempt_number: number; attempt_status: string;
   started_at: string; completed_at: string | null; result_id: string | null;
   final_score: string | number | null; status_result: string | null;
-  pdf_storage_key: string | null; ai_analysis_status: string | null;
+  pdf_storage_key: string | null; pdf_available: boolean; ai_analysis_status: string | null;
 };
 export default function ParticipantTable({ attempts }: { attempts: ParticipantAttempt[] }) {
   const [query, setQuery] = useState("");
@@ -38,7 +38,7 @@ export default function ParticipantTable({ attempts }: { attempts: ParticipantAt
         <td>{item.status_result ? <Badge tone={tone(item.status_result)}>{item.status_result}</Badge> : <span className="text-slate-400">—</span>}</td>
         <td>{item.final_score === null ? "—" : Number(item.final_score).toLocaleString("id-ID", { maximumFractionDigits: 2 })}</td>
         <td><div className="flex flex-wrap gap-2"><Link className="btn btn-secondary min-h-9 px-3 py-1 text-xs" href={`/dashboard/participants/${encodeURIComponent(item.attempt_id)}`}>Detail</Link>
-          {item.pdf_storage_key?.startsWith("reports/") && <a className="btn btn-secondary min-h-9 px-3 py-1 text-xs" href={`/api/results/${encodeURIComponent(item.attempt_id)}/download-pdf`}>Unduh PDF</a>}
+          {item.pdf_available && <a className="btn btn-secondary min-h-9 px-3 py-1 text-xs" href={`/api/results/${encodeURIComponent(item.attempt_id)}/download-pdf`}>Unduh PDF</a>}
           {item.status_result === "GAGAL" && <button className="btn min-h-9 px-3 py-1 text-xs" onClick={() => setRemedial(item)}>Buat remidi</button>}</div></td>
       </tr>)}</tbody>
     </table></div>

@@ -49,6 +49,7 @@ type AttemptDetails = {
   final_score: string | number | null;
   status_result: string | null;
   pdf_storage_key: string | null;
+  pdf_available: boolean;
   ai_analysis_status: string | null;
 };
 
@@ -121,10 +122,13 @@ export default function ParticipantDetailPage() {
         <div className="flex flex-wrap gap-2">
           {attempt.status_result === "GAGAL" && <button className="btn" onClick={() => setOpen(true)}>Buat tautan remidi</button>}
           {result && <>
-            {attempt.pdf_storage_key?.startsWith("reports/") && <a className="btn btn-secondary" href={`/api/results/${encodeURIComponent(attempt.attempt_id)}/download-pdf`}>Unduh PDF</a>}
-            <button className="btn btn-secondary" onClick={() => void generatePdf()} disabled={generatingPdf}>
-              {generatingPdf ? "Membuat PDF…" : attempt.pdf_storage_key ? "Buat ulang PDF" : "Buat / coba kembali PDF"}
-            </button>
+            {attempt.pdf_available ? (
+              <a className="btn btn-secondary" href={`/api/results/${encodeURIComponent(attempt.attempt_id)}/download-pdf`}>Unduh PDF</a>
+            ) : (
+              <button className="btn btn-secondary" onClick={() => void generatePdf()} disabled={generatingPdf}>
+                {generatingPdf ? "Membuat PDF…" : "Buat PDF"}
+              </button>
+            )}
           </>}
         </div>
       </header>
@@ -145,7 +149,7 @@ export default function ParticipantDetailPage() {
             ["Status hasil", attempt.status_result ?? "Belum tersedia"],
             ["Skor akhir", attempt.final_score === null ? "Belum tersedia" : Number(attempt.final_score).toLocaleString("id-ID")],
             ["Status analisis", attempt.ai_analysis_status ?? "Belum tersedia"],
-            ["PDF", attempt.pdf_storage_key?.startsWith("reports/") ? "Tersedia di Tigris" : attempt.pdf_storage_key ? "Perlu dibuat ulang ke Tigris" : "Belum tersedia"],
+            ["PDF", attempt.pdf_available ? "Tersedia di Tigris" : attempt.pdf_storage_key ? "File tidak ditemukan di Tigris" : "Belum tersedia"],
           ].map(([label, value]) => <div key={label}><dt className="text-xs font-bold uppercase text-slate-500">{label}</dt><dd className="mt-1 break-all font-medium">{value}</dd></div>)}
         </dl>
         <div className="mt-6 flex flex-wrap items-center gap-2"><Badge>{attemptStatusLabel(attempt.attempt_status)}</Badge>{attempt.status_result && <Badge tone={attempt.status_result === "LULUS" ? "green" : attempt.status_result === "GAGAL" ? "red" : "neutral"}>{attempt.status_result}</Badge>}</div>

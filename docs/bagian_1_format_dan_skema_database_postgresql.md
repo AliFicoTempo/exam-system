@@ -434,8 +434,8 @@ CREATE TRIGGER trg_db_results_updated_at BEFORE UPDATE ON db_results FOR EACH RO
 - Penguncian login: gagal 3x $\rightarrow$ `lock_stage = 1` (lock 5 menit); gagal 3x lagi $\rightarrow$ `lock_stage = 2` (lock 10 menit); gagal 3x lagi $\rightarrow$ `lock_stage = 3` (`is_permanently_locked = TRUE`). Pembukaan kunci permanen dilakukan melalui halaman IT terpisah menggunakan kode `UNLOCK` yang diverifikasi hash-nya.
 
 ### 5.2 `db_participants`
-- Menyimpan `full_name`, `nik` (16 digit unik), `birth_place`, `full_address`, `phone` (format `62...` unik), `email` (unik *case-insensitive*), dan `date_of_birth` (dipakai sebagai password PDF `ddmmyyyy`).
-- Jika peserta yang sudah terdaftar mencoba mendaftar ulang tanpa link remidi yang sah, sistem menolak dan menampilkan tautan WhatsApp admin untuk meminta salinan PDF hasil ujian.
+- Menyimpan `full_name`, `nik` (16 digit unik), `birth_place`, `full_address`, `phone` (format `62...` unik), `email` (unik *case-insensitive*), dan `date_of_birth` (data identitas peserta; tidak digunakan sebagai password PDF).
+- Jika peserta yang sudah terdaftar mencoba mendaftar ulang tanpa link remidi yang sah, sistem menolak. Jika identitas NIK, tanggal lahir, nomor telepon, dan email cocok, sistem memberikan tautan unduhan sementara untuk PDF hasil terbaru yang tersedia di Tigris; jika belum tersedia, peserta diarahkan menghubungi admin.
 
 ### 5.3 `db_remedial_authorizations`
 - Diterbitkan admin untuk `previous_attempt_id` yang berstatus `GAGAL`.
