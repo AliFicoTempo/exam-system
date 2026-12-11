@@ -24,7 +24,7 @@ export function formatPercent(score: number): string {
 }
 
 export function buildCategoryChartColumns(categories: AiAnalysisMetric[]): string {
-  return categories.map(({ name, score }) => {
+  return categories.filter(({ id }) => id !== "CAT004").map(({ name, score }) => {
     const bounded = boundedScore(score);
     const offset = (113.1 * (1 - bounded / 100)).toFixed(2);
     return `<div class="cat-col-item">

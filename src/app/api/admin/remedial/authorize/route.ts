@@ -18,7 +18,16 @@ export async function POST(request: NextRequest) {
       admin.adminId,
       body.reason,
     );
-    const link = `${process.env.APP_BASE_URL ?? new URL(request.url).origin}/remedial/${authorization.token}`;
+    const requestOrigin = new URL(request.url).origin;
+    const configuredBaseUrl = process.env.APP_BASE_URL?.trim();
+    const configuredUrl = configuredBaseUrl ? new URL(configuredBaseUrl) : null;
+    const isLocalhost = configuredUrl
+      ? ["localhost", "127.0.0.1", "::1", "[::1]"].includes(configuredUrl.hostname)
+      : false;
+    const baseUrl = configuredUrl && !isLocalhost
+      ? configuredUrl.toString().replace(/\/+$/, "")
+      : requestOrigin;
+    const link = `${baseUrl}/remedial/${authorization.token}`;
     return NextResponse.json(
       { authorization_id: authorization.authorizationId, expires_at: authorization.expiresAt, link },
       { status: 201 },

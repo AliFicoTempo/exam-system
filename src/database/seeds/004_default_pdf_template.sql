@@ -5,6 +5,13 @@ insert into "db_pdf_templates" ("template_id", "version_number", "template_name"
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Laporan Asesmen - {{nama_lengkap}}</title>
   <link rel="stylesheet" href="report-template.css" />
+  <style>
+    .option-list.image-option-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .option-list.image-option-list > .answer-empty { grid-column: 1 / -1; }
+    .option-list.image-option-list .option-row { display: grid; grid-template-columns: 17px minmax(0, 1fr); align-content: start; }
+    .option-list.image-option-list .option-state { grid-column: 2; justify-self: start; margin: 4px 0 0; white-space: normal; }
+    .option-list.image-option-list .option-media { display: block; max-width: 100%; max-height: 90px; object-fit: contain; margin: 5px auto 0; }
+  </style>
 </head>
 <body>
   <!-- BAGIAN 1: IDENTITAS PESERTA (HANYA DITAMPILKAN SEKALI) -->
@@ -136,7 +143,7 @@ insert into "db_pdf_templates" ("template_id", "version_number", "template_name"
   </main>
 </body>
 </html>
-', '@page { size: A4 portrait; margin: 12mm 11mm 13mm; }
+', '@page { size: A4 portrait; margin: 8mm 7mm 8mm; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 html, body { margin: 0; padding: 0; color: #172033; background: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.42; }
 body { overflow-wrap: anywhere; }

@@ -28,7 +28,16 @@ export default function RemedialLinkModal({ open, onClose, attemptId, participan
     try { await navigator.clipboard.writeText(link); setCopied(true); window.setTimeout(() => setCopied(false), 2000); }
     catch { setError("Gagal menyalin tautan. Pilih dan salin teks tautan secara manual."); }
   }
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`Halo ${participantName}, silakan gunakan tautan ujian remidi 24 jam ini: ${link}`)}`;
+const whatsappMessage = [
+    `Halo, *${participantName}*`,
+    "Dalam Test Sebelumnya anda masih *BELUM LULUS*. Silahkan gunakan link berikut ini untuk Remidi :",
+    `${link}`,
+    "",
+    "*Catatan :*",
+    "_Link berlaku selama 24jam. Jika dalam waktu 24jam anda tidak mengerjakan test remidi, maka anda dinyatakan *GAGAL* sepenuhnya._",
+  ].join("\n");
+
+const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`;
   return <Modal open={open} onClose={onClose} title="Terbitkan akses ujian remidi">
     <p className="muted text-sm">Peserta: <strong className="text-slate-800">{participantName}</strong></p>
     {!link ? <form onSubmit={createLink} className="mt-4">

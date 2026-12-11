@@ -122,10 +122,14 @@ function safeImageUrl(value: string | null | undefined): string | null {
   }
 }
 
-function imageMarkup(value: string | null | undefined, alt: string): string {
+function imageMarkup(
+  value: string | null | undefined,
+  alt: string,
+  className = "question-media",
+): string {
   const url = safeImageUrl(value);
   return url
-    ? `<img class="question-media" src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" />`
+    ? `<img class="${className}" src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" />`
     : "";
 }
 
@@ -150,10 +154,11 @@ function buildQuestionAnswerDetails(
     } else if (question.answers.length === 0) {
       answerContent = '<p class="empty-questions">Opsi jawaban tidak tersedia pada snapshot.</p>';
     } else {
+      const hasOptionImages = question.answers.some((option) => safeImageUrl(option.answer_url));
       const noChoiceAnswer = !selectedId
         ? '<p class="answer-empty">Peserta tidak memilih jawaban untuk pertanyaan ini.</p>'
         : "";
-      answerContent = `<div class="option-list">${noChoiceAnswer}${question.answers.map((option, optionIndex) => {
+      answerContent = `<div class="option-list${hasOptionImages ? " image-option-list" : ""}">${noChoiceAnswer}${question.answers.map((option, optionIndex) => {
         const selected = option.answer_id === selectedId;
         const correct = question.is_scored && option.is_true;
         let rowClass = "";
@@ -172,7 +177,7 @@ function buildQuestionAnswerDetails(
           stateLabel = "Kunci jawaban";
         }
         const marker = String.fromCharCode(65 + (optionIndex % 26));
-        return `<div class="option-row ${rowClass}"><span class="option-marker">${marker}</span><div class="option-content">${escapeHtml(option.answer_text).replace(/\r?\n/g, "<br>")}${imageMarkup(option.answer_url, `Gambar opsi ${marker}`)}</div>${stateLabel ? `<span class="option-state">${stateLabel}</span>` : ""}</div>`;
+        return `<div class="option-row ${rowClass}"><span class="option-marker">${marker}</span><div class="option-content">${escapeHtml(option.answer_text).replace(/\r?\n/g, "<br>")}${imageMarkup(option.answer_url, `Gambar opsi ${marker}`, "option-media")}</div>${stateLabel ? `<span class="option-state">${stateLabel}</span>` : ""}</div>`;
       }).join("")}</div>`;
     }
 
